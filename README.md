@@ -1,5 +1,12 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Documentação de planejamento
+
+- [docs/planejamento/README.md](./docs/planejamento/README.md) — roadmap em fases (login → bancos → SQL → landing → Gemini)
+- [docs/planejamento/diretrizes.md](./docs/planejamento/diretrizes.md) — Firebase (Google + e-mail/senha, Storage/avatar), Clean Code, DRY, SOLID, feature pattern, ESLint/Prettier/Trivago
+
+Qualidade: `pnpm lint`, `pnpm format` / `pnpm format:check`, `pnpm test` / `pnpm test:coverage`.
+
 ## Getting Started
 
 First, run the development server:
