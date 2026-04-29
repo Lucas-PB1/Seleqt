@@ -2,22 +2,39 @@ import "server-only";
 
 import type {
   DataSource,
-  DataSourceInput,
+  DataSourceCreateInput,
+  DataSourceUpdateInput,
 } from "@/features/data-sources/types";
-import { conflict, notFound } from "@/features/shared/lib/app-error";
+import { notFound } from "@/features/shared/lib/app-error";
 import { nowIso, toIsoDate } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
+import { encryptPostgresUrlForStorage } from "@/features/shared/server/postgres-url-crypto";
 import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
 
 export type DataSourceRepository = {
   list(): Promise<DataSource[]>;
   get(id: string): Promise<DataSource | null>;
-  create(input: DataSourceInput): Promise<DataSource>;
-  update(id: string, input: DataSourceInput): Promise<DataSource>;
+  create(input: DataSourceCreateInput): Promise<DataSource>;
+  update(id: string, input: DataSourceUpdateInput): Promise<DataSource>;
   delete(id: string): Promise<void>;
 };
 
 const memoryDataSources = new Map<string, DataSource>();
+
+function mergeStoredPostgresEncOnUpdate(
+  existing: DataSource,
+  input: DataSourceUpdateInput,
+): string | undefined {
+  if (input.clearStoredPostgresConnection) {
+    return undefined;
+  }
+
+  if (input.postgresConnectionUrl?.trim()) {
+    return encryptPostgresUrlForStorage(input.postgresConnectionUrl.trim());
+  }
+
+  return existing.postgresConnectionEnc;
+}
 
 function normalizeDataSource(
   id: string,
@@ -27,7 +44,10 @@ function normalizeDataSource(
     id,
     name: String(data.name ?? ""),
     type: "postgres",
-    connectionRef: String(data.connectionRef ?? ""),
+    postgresConnectionEnc:
+      typeof data.postgresConnectionEnc === "string"
+        ? data.postgresConnectionEnc
+        : undefined,
     schemaVersion:
       typeof data.schemaVersion === "string" ? data.schemaVersion : undefined,
     schemaDoc: typeof data.schemaDoc === "string" ? data.schemaDoc : undefined,
@@ -47,19 +67,14 @@ class MemoryDataSourceRepository implements DataSourceRepository {
     return memoryDataSources.get(id) ?? null;
   }
 
-  async create(input: DataSourceInput) {
-    const exists = [...memoryDataSources.values()].some(
-      (item) => item.connectionRef === input.connectionRef,
-    );
-
-    if (exists) {
-      throw conflict("Ja existe uma fonte com este connectionRef.");
-    }
-
+  async create(input: DataSourceCreateInput) {
     const timestamp = nowIso();
+    const enc = encryptPostgresUrlForStorage(input.postgresConnectionUrl.trim());
     const dataSource: DataSource = {
       id: createId("ds"),
-      ...input,
+      name: input.name,
+      type: "postgres",
+      postgresConnectionEnc: enc,
       schemaVersion: input.schemaVersion || undefined,
       schemaDoc: input.schemaDoc || undefined,
       createdAt: timestamp,
@@ -70,7 +85,7 @@ class MemoryDataSourceRepository implements DataSourceRepository {
     return dataSource;
   }
 
-  async update(id: string, input: DataSourceInput) {
+  async update(id: string, input: DataSourceUpdateInput) {
     const existing = memoryDataSources.get(id);
 
     if (!existing) {
@@ -78,9 +93,11 @@ class MemoryDataSourceRepository implements DataSourceRepository {
     }
 
     const timestamp = nowIso();
+    const storedEnc = mergeStoredPostgresEncOnUpdate(existing, input);
     const dataSource: DataSource = {
       ...existing,
-      ...input,
+      name: input.name,
+      postgresConnectionEnc: storedEnc,
       schemaVersion: input.schemaVersion || undefined,
       schemaDoc: input.schemaDoc || undefined,
       updatedAt: timestamp,
@@ -124,11 +141,14 @@ class FirestoreDataSourceRepository implements DataSourceRepository {
     return normalizeDataSource(snapshot.id, snapshot.data() ?? {});
   }
 
-  async create(input: DataSourceInput) {
+  async create(input: DataSourceCreateInput) {
     const timestamp = nowIso();
     const ref = this.firestore.collection("dataSources").doc();
+    const enc = encryptPostgresUrlForStorage(input.postgresConnectionUrl.trim());
     const data = {
-      ...input,
+      name: input.name,
+      type: "postgres" as const,
+      postgresConnectionEnc: enc,
       schemaVersion: input.schemaVersion || null,
       schemaDoc: input.schemaDoc || null,
       createdAt: timestamp,
@@ -137,18 +157,20 @@ class FirestoreDataSourceRepository implements DataSourceRepository {
 
     await ref.set(data);
 
-    return normalizeDataSource(ref.id, data);
+    return (await this.get(ref.id))!;
   }
 
-  async update(id: string, input: DataSourceInput) {
+  async update(id: string, input: DataSourceUpdateInput) {
     const existing = await this.get(id);
 
     if (!existing) {
       throw notFound("Fonte de dados nao encontrada.");
     }
 
+    const storedEnc = mergeStoredPostgresEncOnUpdate(existing, input);
     const data = {
-      ...input,
+      name: input.name,
+      postgresConnectionEnc: storedEnc ?? null,
       schemaVersion: input.schemaVersion || null,
       schemaDoc: input.schemaDoc || null,
       updatedAt: nowIso(),
@@ -158,10 +180,7 @@ class FirestoreDataSourceRepository implements DataSourceRepository {
       merge: true,
     });
 
-    return normalizeDataSource(id, {
-      ...existing,
-      ...data,
-    });
+    return (await this.get(id))!;
   }
 
   async delete(id: string) {

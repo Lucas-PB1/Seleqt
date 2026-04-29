@@ -1,26 +1,23 @@
 import "server-only";
 
+import type { DataSource } from "@/features/data-sources/types";
 import { configurationError } from "@/features/shared/lib/app-error";
+import { decryptPostgresUrlFromStorage } from "@/features/shared/server/postgres-url-crypto";
 
-export function connectionRefToEnvName(connectionRef: string) {
-  const normalized = connectionRef
-    .trim()
-    .replace(/[^a-zA-Z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .toUpperCase();
+export function resolvePostgresConnectionForDataSource(dataSource: DataSource) {
+  const stored = dataSource.postgresConnectionEnc;
 
-  return `POSTGRES_CONNECTION_${normalized}`;
-}
-
-export function resolvePostgresConnectionString(connectionRef: string) {
-  const envName = connectionRefToEnvName(connectionRef);
-  const value = process.env[envName];
-
-  if (!value) {
+  if (!stored) {
     throw configurationError(
-      `Connection string nao configurada para ${envName}.`,
+      "Esta fonte nao tem URL Postgres. Edite e informe a URL.",
     );
   }
 
-  return value;
+  try {
+    return decryptPostgresUrlFromStorage(stored);
+  } catch {
+    throw configurationError(
+      "Nao foi possivel ler a URL Postgres guardada (AUTH_SECRET mudou?).",
+    );
+  }
 }

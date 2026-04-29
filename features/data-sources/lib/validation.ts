@@ -1,18 +1,37 @@
 import { z } from "zod";
 
-export const connectionRefSchema = z
+const nameSchema = z.string().trim().min(2, "Informe um nome.").max(120);
+
+export const postgresUrlSchema = z
   .string()
   .trim()
-  .min(2, "Informe um connectionRef.")
-  .max(64)
-  .regex(/^[a-zA-Z0-9_-]+$/, "Use apenas letras, numeros, hifen e underline.");
+  .min(12, "Informe a URL Postgres completa.")
+  .max(2000);
 
-export const dataSourceInputSchema = z.object({
-  name: z.string().trim().min(2, "Informe um nome.").max(120),
+const schemaOptional = z.string().trim().max(80).optional().or(z.literal(""));
+const docOptional = z.string().trim().max(80_000).optional().or(z.literal(""));
+
+export const dataSourceCreateSchema = z.object({
+  name: nameSchema,
   type: z.literal("postgres"),
-  connectionRef: connectionRefSchema,
-  schemaVersion: z.string().trim().max(80).optional().or(z.literal("")),
-  schemaDoc: z.string().trim().max(80_000).optional().or(z.literal("")),
+  postgresConnectionUrl: postgresUrlSchema,
+  schemaVersion: schemaOptional,
+  schemaDoc: docOptional,
 });
 
-export type DataSourceInputSchema = z.infer<typeof dataSourceInputSchema>;
+export const dataSourceUpdateSchema = z.object({
+  name: nameSchema,
+  type: z.literal("postgres"),
+  postgresConnectionUrl: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .or(z.literal("")),
+  clearStoredPostgresConnection: z.boolean().optional(),
+  schemaVersion: schemaOptional,
+  schemaDoc: docOptional,
+});
+
+export type DataSourceCreateSchema = z.infer<typeof dataSourceCreateSchema>;
+export type DataSourceUpdateSchema = z.infer<typeof dataSourceUpdateSchema>;

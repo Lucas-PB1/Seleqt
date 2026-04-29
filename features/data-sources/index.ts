@@ -1,7 +1,11 @@
-export type { DataSource } from "@/features/data-sources/types";
+export type {
+  DataSource,
+  DataSourceAdminListItem,
+} from "@/features/data-sources/types";
 export {
   createDataSourceAction,
   deleteDataSourceAction,
+  syncDataSourceSchemaAction,
   updateDataSourceAction,
 } from "@/features/data-sources/server/actions";
 export { listDataSourcesForAdmin } from "@/features/data-sources/server/queries";

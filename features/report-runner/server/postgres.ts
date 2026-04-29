@@ -1,7 +1,7 @@
 import { type FieldDef, Pool } from "pg";
 import "server-only";
 
-import { resolvePostgresConnectionString } from "@/features/data-sources/server/secret-resolver";
+import { resolvePostgresConnectionForDataSource } from "@/features/data-sources/server/secret-resolver";
 import type { DataSource } from "@/features/data-sources/types";
 import { validateReportParameters } from "@/features/report-runner/lib/parameters";
 import { postgresTypeName } from "@/features/report-runner/lib/postgres-types";
@@ -15,12 +15,21 @@ import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { Report } from "@/features/reports/types";
 
 const pools = new Map<string, Pool>();
+const lastResolvedUrlByDataSourceId = new Map<string, string>();
 
 function getPool(dataSource: DataSource) {
-  const connectionString = resolvePostgresConnectionString(
-    dataSource.connectionRef,
-  );
-  const existing = pools.get(dataSource.connectionRef);
+  const connectionString = resolvePostgresConnectionForDataSource(dataSource);
+  const prevUrl = lastResolvedUrlByDataSourceId.get(dataSource.id);
+
+  if (prevUrl !== undefined && prevUrl !== connectionString) {
+    const oldPool = pools.get(dataSource.id);
+    void oldPool?.end().catch(() => undefined);
+    pools.delete(dataSource.id);
+  }
+
+  lastResolvedUrlByDataSourceId.set(dataSource.id, connectionString);
+
+  const existing = pools.get(dataSource.id);
 
   if (existing) {
     return existing;
@@ -33,7 +42,7 @@ function getPool(dataSource: DataSource) {
     connectionTimeoutMillis: 5_000,
   });
 
-  pools.set(dataSource.connectionRef, pool);
+  pools.set(dataSource.id, pool);
   return pool;
 }
 
@@ -59,6 +68,87 @@ export async function testPostgresConnection(dataSource: DataSource) {
     ok: result.rows[0]?.ok === 1,
     durationMs: Math.round(performance.now() - start),
   };
+}
+
+async function withEphemeralPostgresPool<T>(
+  connectionString: string,
+  fn: (pool: Pool) => Promise<T>,
+): Promise<T> {
+  const pool = new Pool({
+    connectionString,
+    max: 1,
+    idleTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 5_000,
+  });
+
+  try {
+    return await fn(pool);
+  } finally {
+    await pool.end().catch(() => undefined);
+  }
+}
+
+/** Teste pontual (sem cache de pool por fonte) — pré-visualização de URL ou validação antes de gravar. */
+export async function testPostgresConnectionString(connectionString: string) {
+  return withEphemeralPostgresPool(connectionString, async (pool) => {
+    const start = performance.now();
+    const result = await pool.query("select 1 as ok");
+
+    return {
+      ok: result.rows[0]?.ok === 1,
+      durationMs: Math.round(performance.now() - start),
+    };
+  });
+}
+
+async function introspectPostgresSchemaWithPool(pool: Pool) {
+  const columns = await pool.query<{
+    table_schema: string;
+    table_name: string;
+    column_name: string;
+    data_type: string;
+    is_nullable: string;
+  }>(`
+    select table_schema, table_name, column_name, data_type, is_nullable
+    from information_schema.columns
+    where table_schema not in ('pg_catalog', 'information_schema')
+    order by table_schema, table_name, ordinal_position
+  `);
+  const joins = await pool.query<{
+    table_schema: string;
+    table_name: string;
+    column_name: string;
+    foreign_table_schema: string;
+    foreign_table_name: string;
+    foreign_column_name: string;
+  }>(`
+    select
+      tc.table_schema,
+      tc.table_name,
+      kcu.column_name,
+      ccu.table_schema as foreign_table_schema,
+      ccu.table_name as foreign_table_name,
+      ccu.column_name as foreign_column_name
+    from information_schema.table_constraints tc
+    join information_schema.key_column_usage kcu
+      on tc.constraint_name = kcu.constraint_name
+      and tc.table_schema = kcu.table_schema
+    join information_schema.constraint_column_usage ccu
+      on ccu.constraint_name = tc.constraint_name
+      and ccu.table_schema = tc.table_schema
+    where tc.constraint_type = 'FOREIGN KEY'
+    order by tc.table_schema, tc.table_name, kcu.column_name
+  `);
+
+  return { columns: columns.rows, joins: joins.rows };
+}
+
+export async function introspectPostgresSchemaFromConnectionString(
+  connectionString: string,
+) {
+  return withEphemeralPostgresPool(connectionString, (pool) =>
+    introspectPostgresSchemaWithPool(pool),
+  );
 }
 
 export async function executePostgresReport(input: {
@@ -121,43 +211,6 @@ export async function executePostgresReport(input: {
 
 export async function introspectPostgresSchema(dataSource: DataSource) {
   const pool = getPool(dataSource);
-  const columns = await pool.query<{
-    table_schema: string;
-    table_name: string;
-    column_name: string;
-    data_type: string;
-    is_nullable: string;
-  }>(`
-    select table_schema, table_name, column_name, data_type, is_nullable
-    from information_schema.columns
-    where table_schema not in ('pg_catalog', 'information_schema')
-    order by table_schema, table_name, ordinal_position
-  `);
-  const joins = await pool.query<{
-    table_schema: string;
-    table_name: string;
-    column_name: string;
-    foreign_table_schema: string;
-    foreign_table_name: string;
-    foreign_column_name: string;
-  }>(`
-    select
-      tc.table_schema,
-      tc.table_name,
-      kcu.column_name,
-      ccu.table_schema as foreign_table_schema,
-      ccu.table_name as foreign_table_name,
-      ccu.column_name as foreign_column_name
-    from information_schema.table_constraints tc
-    join information_schema.key_column_usage kcu
-      on tc.constraint_name = kcu.constraint_name
-      and tc.table_schema = kcu.table_schema
-    join information_schema.constraint_column_usage ccu
-      on ccu.constraint_name = tc.constraint_name
-      and ccu.table_schema = tc.table_schema
-    where tc.constraint_type = 'FOREIGN KEY'
-    order by tc.table_schema, tc.table_name, kcu.column_name
-  `);
 
-  return { columns: columns.rows, joins: joins.rows };
+  return introspectPostgresSchemaWithPool(pool);
 }

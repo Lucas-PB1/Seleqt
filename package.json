@@ -9,6 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db:seed": "docker compose exec -T postgres psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
