@@ -13,6 +13,26 @@ import {
 } from "@/features/report-runner/lib/sql-guard";
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { Report } from "@/features/reports/types";
+import { badRequest } from "@/features/shared/lib/app-error";
+
+function throwMappedPgQueryError(error: unknown): never {
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof (error as { code?: unknown }).code === "string"
+  ) {
+    const code = (error as { code: string }).code;
+
+    if (code === "22007" || code === "22008") {
+      throw badRequest(
+        "O Postgres recusou uma data ou INTERVAL na SQL (valor vazio ou formato invalido). Evite INTERVAL '' ou ''::interval; prefira INTERVAL '1 month', INTERVAL '30 days', datas 'YYYY-MM-DD', ou current_date / now(). Edite a SQL ou peca outra versao ao Gemini.",
+      );
+    }
+  }
+
+  throw error;
+}
 
 const pools = new Map<string, Pool>();
 const lastResolvedUrlByDataSourceId = new Map<string, string>();
@@ -182,7 +202,11 @@ export async function executePostgresReport(input: {
       )}`,
     );
 
-    const result = await client.query(paginated.sql, paginated.values);
+    const sanitizedValues = paginated.values.map((value) =>
+      value === undefined ? null : value,
+    );
+
+    const result = await client.query(paginated.sql, sanitizedValues);
     await client.query("commit");
 
     const rows = result.rows.slice(0, pageSize);
@@ -203,7 +227,7 @@ export async function executePostgresReport(input: {
     };
   } catch (error) {
     await client.query("rollback").catch(() => undefined);
-    throw error;
+    throwMappedPgQueryError(error);
   } finally {
     client.release();
   }

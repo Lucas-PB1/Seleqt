@@ -3,8 +3,11 @@ import "server-only";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
 import { executePostgresReport } from "@/features/report-runner/server/postgres";
 import { logReportRun } from "@/features/report-runner/server/run-log-repository";
+import { parseParameterDefinitions } from "@/features/reports/lib/validation";
 import { getReportRepository } from "@/features/reports/server/report-repository";
-import { notFound } from "@/features/shared/lib/app-error";
+import type { Report } from "@/features/reports/types";
+import { badRequest, notFound } from "@/features/shared/lib/app-error";
+import { nowIso } from "@/features/shared/lib/dates";
 
 export async function executeReportById(input: {
   reportId: string;
@@ -43,4 +46,51 @@ export async function executeReportById(input: {
   });
 
   return result;
+}
+
+/** Executa SQL de rascunho (relatório ainda não guardado) — sem registo de run log. */
+export async function executeReportPreviewDraft(input: {
+  dataSourceId: string;
+  sql: string;
+  parameterDefinitionsJson: string;
+  parameters: Record<string, unknown>;
+  page: number;
+  pageSize: number;
+}) {
+  const dataSource = await getDataSourceRepository().get(input.dataSourceId);
+
+  if (!dataSource) {
+    throw notFound("Fonte de dados nao encontrada.");
+  }
+
+  let parameterDefinitions;
+
+  try {
+    parameterDefinitions = parseParameterDefinitions(
+      input.parameterDefinitionsJson || "[]",
+    );
+  } catch {
+    throw badRequest("Definicao de parametros invalida.");
+  }
+
+  const draftReport: Report = {
+    id: "__preview__",
+    name: "preview",
+    dataSourceId: input.dataSourceId,
+    sql: input.sql.trim(),
+    parameterDefinitions,
+    status: "draft",
+    publicEnabled: false,
+    publicAccess: "open",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  };
+
+  return executePostgresReport({
+    report: draftReport,
+    dataSource,
+    parameters: input.parameters,
+    page: input.page,
+    pageSize: input.pageSize,
+  });
 }

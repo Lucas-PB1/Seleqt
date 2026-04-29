@@ -2,12 +2,10 @@ import Link from "next/link";
 
 import { listDataSourcesForAdmin } from "@/features/data-sources";
 import {
-  createReportAction,
+  NewReportForm,
   deleteReportAction,
   listReportsForAdmin,
 } from "@/features/reports";
-
-const emptyParameters = "[]";
 
 export default async function ReportsPage() {
   const [reports, dataSources] = await Promise.all([
@@ -15,104 +13,43 @@ export default async function ReportsPage() {
     listDataSourcesForAdmin(),
   ]);
 
+  const dataSourceOptions = dataSources.map((dataSource) => ({
+    id: dataSource.id,
+    name: dataSource.name,
+  }));
+
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="mx-auto max-w-3xl space-y-10">
+      <header>
         <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Relatorios
+          Relatórios
         </p>
-        <h1 className="mt-2 text-3xl font-semibold text-zinc-950">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950">
           SQL manual revisado
         </h1>
-      </div>
+      </header>
 
-      <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-zinc-950">Novo relatorio</h2>
-        <form action={createReportAction} className="mt-4 grid gap-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor="name">
-                Nome
-              </label>
-              <input
-                className="h-10 w-full rounded-md border border-zinc-300 px-3 text-sm"
-                id="name"
-                name="name"
-                required
-              />
-            </div>
-            <div>
-              <label
-                className="mb-1 block text-sm font-medium"
-                htmlFor="dataSourceId"
-              >
-                Fonte
-              </label>
-              <select
-                className="h-10 w-full rounded-md border border-zinc-300 px-3 text-sm"
-                id="dataSourceId"
-                name="dataSourceId"
-                required
-              >
-                <option value="">Selecione</option>
-                {dataSources.map((dataSource) => (
-                  <option key={dataSource.id} value={dataSource.id}>
-                    {dataSource.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label
-              className="mb-1 block text-sm font-medium"
-              htmlFor="description"
-            >
-              Descricao
-            </label>
-            <input
-              className="h-10 w-full rounded-md border border-zinc-300 px-3 text-sm"
-              id="description"
-              name="description"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium" htmlFor="sql">
-              SQL
-            </label>
-            <textarea
-              className="min-h-48 w-full rounded-md border border-zinc-300 px-3 py-2 font-mono text-sm"
-              id="sql"
-              name="sql"
-              placeholder="select * from tabela where criado_em >= :inicio"
-              required
-            />
-          </div>
-          <input
-            name="parameterDefinitions"
-            type="hidden"
-            value={emptyParameters}
-          />
-          <input name="status" type="hidden" value="draft" />
-          <input name="publicAccess" type="hidden" value="open" />
-          <button
-            className="w-fit rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            type="submit"
-          >
-            Criar relatorio
-          </button>
-        </form>
+      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div className="border-b border-zinc-100 px-5 py-4">
+          <h2 className="text-lg font-semibold text-zinc-950">Novo relatório</h2>
+          <p className="mt-1 text-sm text-zinc-600">
+            <strong>SQL manual</strong> ou <strong>Gerar com Gemini</strong>. Depois use{" "}
+            <strong>Testar consulta</strong> (pré-visualização na base); só então{" "}
+            <strong>Criar relatório</strong> fica disponível.
+          </p>
+        </div>
+        <div className="px-5 pb-5 pt-2">
+          <NewReportForm dataSources={dataSourceOptions} />
+        </div>
       </section>
 
-      <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-        <div className="border-b border-zinc-200 px-5 py-4">
+      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div className="border-b border-zinc-100 px-5 py-4">
           <h2 className="text-lg font-semibold text-zinc-950">Cadastrados</h2>
         </div>
         <div className="divide-y divide-zinc-100">
           {reports.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-zinc-500">
-              Nenhum relatorio criado.
-            </p>
+            <p className="px-5 py-8 text-sm text-zinc-500">Nenhum relatório criado.</p>
           ) : (
             reports.map((report) => (
               <div
@@ -127,8 +64,7 @@ export default async function ReportsPage() {
                     {report.name}
                   </Link>
                   <p className="text-sm text-zinc-500">
-                    {report.status} ·{" "}
-                    {report.publicEnabled ? "publico" : "privado"}
+                    {report.status} · {report.publicEnabled ? "público" : "privado"}
                   </p>
                 </div>
                 <form action={deleteReportAction}>

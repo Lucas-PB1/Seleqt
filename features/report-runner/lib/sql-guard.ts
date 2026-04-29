@@ -1,5 +1,14 @@
 import { badRequest } from "@/features/shared/lib/app-error";
 
+/** Gemini e editores podem inserir aspas tipográficas (U+2018/U+2019); Postgres só aceita ASCII \'. */
+export function normalizeSqlAsciiQuotes(sql: string): string {
+  return sql
+    .replace(/\u2018/g, "'")
+    .replace(/\u2019/g, "'")
+    .replace(/\u201c/g, '"')
+    .replace(/\u201d/g, '"');
+}
+
 const FORBIDDEN_SQL =
   /\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy|call|do|execute|merge|vacuum|analyze)\b/i;
 
@@ -12,7 +21,9 @@ function stripCommentsAndStrings(sql: string) {
 }
 
 export function assertReadOnlySelectSql(sql: string) {
-  const cleaned = stripCommentsAndStrings(sql).trim();
+  const normalizedInput = normalizeSqlAsciiQuotes(sql).trim();
+  /** Só para validar comando/forbid — substitui literais por `''` e não deve ser devolvida. */
+  const cleaned = stripCommentsAndStrings(normalizedInput).trim();
   const withoutTrailingSemicolon = cleaned.replace(/;\s*$/, "");
 
   if (!withoutTrailingSemicolon) {
@@ -31,7 +42,7 @@ export function assertReadOnlySelectSql(sql: string) {
     throw badRequest("SQL contem comando nao permitido.");
   }
 
-  return withoutTrailingSemicolon;
+  return normalizedInput.replace(/;\s*$/, "").trim();
 }
 
 export type CompiledNamedSql = {
@@ -39,15 +50,48 @@ export type CompiledNamedSql = {
   values: unknown[];
 };
 
+/** Remove literais entre aspas simples para :nome não apanhar `:MI` em TO_CHAR(..., 'HH24:MI'). */
+function maskSingleQuotedLiterals(sql: string): {
+  literals: string[];
+  masked: string;
+} {
+  const literals: string[] = [];
+  const masked = sql.replace(/'(?:''|[^'])*'/g, (literal) => {
+    literals.push(literal);
+
+    return `__SQL_GUARD_LIT_${literals.length - 1}__`;
+  });
+
+  return { literals, masked };
+}
+
+function unmaskSingleQuotedLiterals(sql: string, literals: string[]): string {
+  /** Regex criado por chamada — evita estado `lastIndex` de regex /g partilhado entre pedidos. */
+  return sql.replace(/__SQL_GUARD_LIT_(\d+)__/g, (_, index: string) => {
+    const literal = literals[Number(index)];
+
+    if (literal === undefined) {
+      throw badRequest(
+        "Erro interno ao restaurar literais da SQL (indices inconsistentes).",
+      );
+    }
+
+    return literal;
+  });
+}
+
 export function compileNamedParameters(
   sql: string,
   valuesByName: Record<string, unknown>,
 ): CompiledNamedSql {
+  const { literals, masked } = maskSingleQuotedLiterals(
+    normalizeSqlAsciiQuotes(sql),
+  );
   const values: unknown[] = [];
   const positions = new Map<string, number>();
-  const compiled = sql.replace(
+  const compiledMasked = masked.replace(
     /(?<!:):([a-zA-Z_][a-zA-Z0-9_]*)/g,
-    (match, name: string) => {
+    (_match, name: string) => {
       if (!(name in valuesByName)) {
         throw badRequest(`Parametro ausente: ${name}.`);
       }
@@ -63,6 +107,8 @@ export function compileNamedParameters(
       return `$${values.length}`;
     },
   );
+
+  const compiled = unmaskSingleQuotedLiterals(compiledMasked, literals);
 
   return { sql: compiled, values };
 }

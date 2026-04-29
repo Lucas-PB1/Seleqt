@@ -32,6 +32,12 @@ export default async function AdminLayout({
             >
               Relatorios
             </Link>
+            <Link
+              className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
+              href="/admin/reports/ver"
+            >
+              Explorar
+            </Link>
             <SignOutButton />
           </nav>
         </div>

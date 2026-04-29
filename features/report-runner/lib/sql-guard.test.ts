@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertReadOnlySelectSql,
   compileNamedParameters,
+  normalizeSqlAsciiQuotes,
   wrapWithPagination,
 } from "./sql-guard";
 
@@ -34,6 +35,43 @@ describe("sql guard", () => {
     expect(compiled.sql).toContain("$1");
     expect(compiled.sql).toContain("$2");
     expect(compiled.values).toEqual([10, "pago"]);
+  });
+
+  it("nao trata :MI ou :SS dentro de literais TO_CHAR como parametros nomeados", () => {
+    const sql =
+      "select to_char(emitido_em, 'YYYY-MM-DD HH24:MI:SS') as t from pedidos where id = :id";
+    const compiled = compileNamedParameters(sql, { id: 1 });
+
+    expect(compiled.sql).toContain("'YYYY-MM-DD HH24:MI:SS'");
+    expect(compiled.sql).not.toContain("$2");
+    expect(compiled.values).toEqual([1]);
+  });
+
+  it("preserva TO_CHAR e INTERVAL com literais consecutivos (sem corromper com string vazia)", () => {
+    const sql =
+      "SELECT TO_CHAR(emitido_em, 'YYYY-MM') AS mes, SUM(total) AS total_vendas FROM public.pedidos WHERE emitido_em >= current_date - INTERVAL '12 months' GROUP BY 1 ORDER BY 1";
+    const compiled = compileNamedParameters(sql, {});
+
+    expect(compiled.sql).toBe(sql);
+    expect(compiled.values).toEqual([]);
+  });
+
+  it("normaliza aspas tipograficas (Gemini/copia) para literais Postgres serem mascarados bem", () => {
+    const withUnicodeQuotes = [
+      "SELECT TO_CHAR(DATE_TRUNC(\u2019month\u2019, emitido_em), \u2019YYYY-MM\u2019) AS mes,",
+      "SUM(total) AS total_vendas FROM public.pedidos",
+      "WHERE emitido_em >= current_date - INTERVAL \u201912 months\u2019",
+      "GROUP BY DATE_TRUNC(\u2019month\u2019, emitido_em) ORDER BY mes",
+    ].join(" ");
+
+    const guarded = assertReadOnlySelectSql(withUnicodeQuotes);
+    expect(guarded).toContain("'month'");
+    expect(guarded).toContain("'YYYY-MM'");
+    expect(normalizeSqlAsciiQuotes(withUnicodeQuotes)).toContain("'12 months'");
+
+    const compiled = compileNamedParameters(guarded, {});
+    expect(compiled.sql).toBe(guarded);
+    expect(compiled.values).toEqual([]);
   });
 
   it("wraps SQL with stable pagination binds", () => {

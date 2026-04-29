@@ -54,7 +54,9 @@ export const reportInputSchema = z.object({
     .or(z.literal("")),
   publicAccess: z.enum(["open", "token"]),
   publicTokenHash: z.string().optional(),
-  defaultTimezone: z.string().trim().max(80).optional().or(z.literal("")),
+  defaultTimezone: z
+    .union([z.literal(""), z.string().trim().min(1).max(80)])
+    .optional(),
   columnPresentation: z.record(z.string(), columnPresentationSchema).optional(),
 });
 

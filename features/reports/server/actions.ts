@@ -11,6 +11,16 @@ import { slugify } from "@/features/shared/lib/ids";
 import { checkboxValue, optionalString } from "@/features/shared/lib/nullable";
 import { hashSecret } from "@/features/shared/server/crypto";
 
+function parseDefaultTimezone(formData: FormData) {
+  const raw = formData.get("defaultTimezone");
+  if (typeof raw !== "string") {
+    return undefined;
+  }
+
+  const trimmed = raw.trim();
+  return trimmed.length === 0 ? "" : trimmed;
+}
+
 function parseReportForm(formData: FormData) {
   const publicToken = optionalString(formData.get("publicToken"));
   const rawSlug =
@@ -30,7 +40,7 @@ function parseReportForm(formData: FormData) {
     publicSlug: rawSlug,
     publicAccess: formData.get("publicAccess") === "token" ? "token" : "open",
     publicTokenHash: publicToken ? hashSecret(publicToken) : undefined,
-    defaultTimezone: optionalString(formData.get("defaultTimezone")),
+    defaultTimezone: parseDefaultTimezone(formData),
   });
 }
 

@@ -6,6 +6,13 @@ import { nowIso, toIsoDate } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
 import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
 
+/** Firestore não aceita `undefined` nos valores do documento. */
+function omitUndefinedValues<T extends Record<string, unknown>>(object: T): T {
+  return Object.fromEntries(
+    Object.entries(object).filter(([, value]) => value !== undefined),
+  ) as T;
+}
+
 export type ReportRepository = {
   list(): Promise<Report[]>;
   get(id: string): Promise<Report | null>;
@@ -169,11 +176,11 @@ class FirestoreReportRepository implements ReportRepository {
 
     const ref = this.firestore.collection("reports").doc();
     const timestamp = nowIso();
-    const data = {
+    const data = omitUndefinedValues({
       ...input,
       createdAt: timestamp,
       updatedAt: timestamp,
-    };
+    });
 
     await ref.set(data);
 
@@ -195,10 +202,10 @@ class FirestoreReportRepository implements ReportRepository {
       }
     }
 
-    const data = {
+    const data = omitUndefinedValues({
       ...input,
       updatedAt: nowIso(),
-    };
+    });
 
     await this.firestore.collection("reports").doc(id).set(data, {
       merge: true,
