@@ -11,7 +11,7 @@
 ## Sessão — NextAuth (Auth.js)
 
 - **NextAuth** é a fonte de **controlo de sessão** (cookies **httpOnly**, CSRF, `signIn` / `signOut` / `auth()` no servidor).
-- **Google:** provider OAuth do NextAuth (`AUTH_GOOGLE_*`).
+- **Google:** Firebase Auth no browser gera ID token; o backend valida com Firebase Admin e cria a sessão NextAuth.
 - **E-mail e senha:** provider **Credentials** (ou fluxo equivalente) com **validação só no servidor**; quando integrado com Firebase, usar padrão que **não** coloque service account no cliente (ex.: verificação controlada no backend ou troca segura de credenciais → sessão NextAuth, conforme implementação da fase 1).
 - O objeto de sessão pode incluir **`user.id`** alinhado ao **UID Firebase** (ou outro identificador estável) **após** validação no servidor, para paths em Storage/Firestore.
 - Variáveis mínimas: ver [`.env.example`](../../.env.example) (`AUTH_SECRET`, `AUTH_URL`, etc.).
@@ -120,14 +120,14 @@ Cada **feature** deve incluir testes da API pública da feature e dos fluxos de 
 
 ## Resumo rápido
 
-| Tema          | Decisão                                                                  |
-| ------------- | ------------------------------------------------------------------------ |
-| Sessão        | **NextAuth (Auth.js)** — cookies httpOnly, `auth()` no servidor          |
-| Dados / SQL   | Só via **backend Next** (BFF); sem expor segredos ou rotas internas      |
-| Firebase      | **Admin + regras** no servidor para Firestore/Storage; cliente mínimo    |
-| Login UX      | Google + e-mail/senha (NextAuth + política segura documentada na fase 1) |
-| Avatar        | Firebase Storage + metadados no Firestore                                |
-| Código        | Clean Code, DRY, SOLID (pragmático)                                      |
-| Organização   | Feature pattern sob `features/<nome>/`                                   |
-| Lint / format | ESLint + Prettier + `@trivago/prettier-plugin-sort-imports`              |
-| Testes        | Vitest + Testing Library; cobertura **por ficheiro**; foco UX/UI         |
+| Tema          | Decisão                                                               |
+| ------------- | --------------------------------------------------------------------- |
+| Sessão        | **NextAuth (Auth.js)** — cookies httpOnly, `auth()` no servidor       |
+| Dados / SQL   | Só via **backend Next** (BFF); sem expor segredos ou rotas internas   |
+| Firebase      | **Admin + regras** no servidor para Firestore/Storage; cliente mínimo |
+| Login UX      | Google via Firebase Auth + e-mail/senha; sessão final em NextAuth     |
+| Avatar        | Firebase Storage + metadados no Firestore                             |
+| Código        | Clean Code, DRY, SOLID (pragmático)                                   |
+| Organização   | Feature pattern sob `features/<nome>/`                                |
+| Lint / format | ESLint + Prettier + `@trivago/prettier-plugin-sort-imports`           |
+| Testes        | Vitest + Testing Library; cobertura **por ficheiro**; foco UX/UI      |

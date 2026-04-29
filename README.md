@@ -7,6 +7,61 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Qualidade: `pnpm lint`, `pnpm format` / `pnpm format:check`, `pnpm test` / `pnpm test:coverage`.
 
+## Banco Postgres local para testes
+
+Suba a base seedada:
+
+```bash
+docker compose up -d postgres
+```
+
+A aplicação usa o `connectionRef` `FINANCEIRO`, resolvido em `.env.local`:
+
+```txt
+POSTGRES_CONNECTION_FINANCEIRO=postgres://relatorios_readonly:readonly_pass@localhost:54329/relatorios_test
+```
+
+Para testar o admin localmente sem Firebase, `.env.local` pode habilitar:
+
+```txt
+DEV_AUTH_ENABLED=true
+DEV_AUTH_EMAIL=admin@example.com
+DEV_AUTH_PASSWORD=admin123
+ADMIN_EMAIL_ALLOWLIST=admin@example.com
+```
+
+Em producao, o login Google tambem passa pelo Firebase Auth: configure as
+variaveis `NEXT_PUBLIC_FIREBASE_*` para o popup no browser e `FIREBASE_*` /
+`GOOGLE_APPLICATION_CREDENTIALS` para o Firebase Admin validar o ID token no
+backend antes de criar a sessao NextAuth.
+
+Exemplo de SQL para criar um relatório:
+
+```sql
+select
+  c.nome as cliente,
+  v.nome as vendedor,
+  p.status,
+  p.total,
+  p.emitido_em
+from pedidos p
+join clientes c on c.id = p.cliente_id
+join vendedores v on v.id = p.vendedor_id
+order by p.emitido_em desc
+```
+
+Verificar status:
+
+```bash
+docker compose ps
+```
+
+Parar:
+
+```bash
+docker compose down
+```
+
 ## Getting Started
 
 First, run the development server:
