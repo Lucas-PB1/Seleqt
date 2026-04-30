@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --hd-orange: #f37720;
+  --hd-orange-strong: #d95f0d;
+  --hd-orange-soft: #fff0e6;
+  --hd-orange-ink: #8d3500;
+  --hd-gray: #738185;
+  --hd-ink: #1b2528;
+  --hd-ink-muted: #5d6a6e;
+  --hd-ink-subtle: #8c999d;
+  --hd-border: #d9e0e2;
+  --hd-border-strong: #b8c2c6;
+  --hd-surface: #ffffff;
+  --hd-surface-muted: #f5f7f8;
+  --hd-page: #eef2f3;
+  --hd-focus: #f37720;
+  --radius-surface: 8px;
+  --radius-control: 6px;
+  --background: var(--hd-page);
+  --foreground: var(--hd-ink);
   --app-font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -17,15 +33,81 @@
   --font-mono: var(--app-font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--app-font-sans);
+}
+
+::selection {
+  background: var(--hd-orange-soft);
+  color: var(--hd-orange-ink);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--app-font-mono);
+}
+
+.hd-shell {
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(243, 119, 32, 0.12),
+      transparent 28rem
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), transparent 22rem),
+    var(--hd-page);
+}
+
+.hd-card {
+  border: 1px solid var(--hd-border);
+  border-radius: var(--radius-surface);
+  background: var(--hd-surface);
+  box-shadow: 0 1px 2px rgba(27, 37, 40, 0.04);
+}
+
+.hd-section-title {
+  color: var(--hd-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.hd-muted {
+  color: var(--hd-ink-muted);
+}
+
+.hd-logo {
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.hd-glass {
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 48px rgba(27, 37, 40, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+.hd-hero-grid {
+  background-image:
+    linear-gradient(rgba(115, 129, 133, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(115, 129, 133, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, black, transparent 76%);
 }

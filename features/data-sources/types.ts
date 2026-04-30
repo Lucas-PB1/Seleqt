@@ -1,10 +1,12 @@
-export type DataSourceType = "postgres";
+export type DataSourceType = "postgres" | "mysql";
 
 export type DataSource = {
   id: string;
   name: string;
   type: DataSourceType;
   /** AES-GCM; obrigatoria para conectar. */
+  connectionEnc?: string;
+  /** Campo legado de fontes Postgres já gravadas. */
   postgresConnectionEnc?: string;
   schemaVersion?: string;
   schemaDoc?: string;
@@ -15,17 +17,22 @@ export type DataSource = {
 /** Lista admin: sem segredo; indica se ha URL guardada. */
 export type DataSourceAdminListItem = Omit<
   DataSource,
-  "postgresConnectionEnc"
+  "connectionEnc" | "postgresConnectionEnc"
 > & {
+  hasStoredConnection: boolean;
+  /** Compatibilidade com telas/testes antigos. */
   hasStoredPostgresUrl: boolean;
 };
 
-export type DataSourceSafe = Omit<DataSource, "postgresConnectionEnc">;
+export type DataSourceSafe = Omit<
+  DataSource,
+  "connectionEnc" | "postgresConnectionEnc"
+>;
 
 export type DataSourceCreateInput = {
   name: string;
   type: DataSourceType;
-  postgresConnectionUrl: string;
+  connectionUrl: string;
   schemaVersion?: string;
   schemaDoc?: string;
 };
@@ -33,8 +40,8 @@ export type DataSourceCreateInput = {
 export type DataSourceUpdateInput = {
   name: string;
   type: DataSourceType;
-  postgresConnectionUrl?: string;
-  clearStoredPostgresConnection?: boolean;
+  connectionUrl?: string;
+  clearStoredConnection?: boolean;
   schemaVersion?: string;
   schemaDoc?: string;
 };

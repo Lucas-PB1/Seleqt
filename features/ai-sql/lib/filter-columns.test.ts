@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  assignUniqueParamNames,
-  columnKey,
-} from "./filter-columns";
+import { assignUniqueParamNames, columnKey } from "./filter-columns";
 
 describe("assignUniqueParamNames", () => {
   it("creates unique param names for same column names in different tables", () => {
@@ -21,7 +18,10 @@ describe("assignUniqueParamNames", () => {
         dataType: "bigint",
       },
     ]);
-    expect(payloads.map((p) => p.paramName)).toEqual(["clientes_id", "pedidos_id"]);
+    expect(payloads.map((p) => p.paramName)).toEqual([
+      "clientes_id",
+      "pedidos_id",
+    ]);
   });
 });
 

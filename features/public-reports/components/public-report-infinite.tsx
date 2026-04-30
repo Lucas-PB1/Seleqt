@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { ChevronDown, RotateCcw } from "lucide-react";
+
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { ReportParameterDefinition } from "@/features/reports/types";
+import { Alert, Button, LoadingState } from "@/features/shared/components/ui";
 
 import { PublicReportFilters } from "./public-report-filters";
 import { ReportTable } from "./report-table";
@@ -59,13 +62,16 @@ export function PublicReportInfinite({
   const [rows, setRows] = useState(initialResult.rows);
   const [nextPage, setNextPage] = useState<number | null>(initialNext);
   const nextPageRef = useRef<number | null>(initialNext);
-  nextPageRef.current = nextPage;
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadingRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    nextPageRef.current = nextPage;
+  }, [nextPage]);
 
   const loadMore = useCallback(async () => {
     const pageToLoad = nextPageRef.current;
@@ -148,19 +154,23 @@ export function PublicReportInfinite({
   };
 
   const linhasLabel =
-    rows.length === 1 ? "1 linha carregada" : `${rows.length} linhas carregadas`;
+    rows.length === 1
+      ? "1 linha carregada"
+      : `${rows.length} linhas carregadas`;
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Relatorio publico
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+          Relatório público
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--hd-ink)]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-3xl text-zinc-600">{description}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
+            {description}
+          </p>
         ) : null}
       </div>
 
@@ -175,30 +185,34 @@ export function PublicReportInfinite({
       <div aria-busy={loading} className="space-y-3">
         <ReportTable result={tableResult} />
 
-        <p className="text-sm text-zinc-600">
-          <strong className="text-zinc-800">{linhasLabel}</strong>
+        <p className="text-sm text-[var(--hd-ink-muted)]" aria-live="polite">
+          <strong className="text-[var(--hd-ink)]">{linhasLabel}</strong>
           {nextPage != null ? (
-            <span className="text-zinc-500">
+            <span>
               {" "}
-              — continue a rolar para carregar mais (máx. {maxRows} linhas por
+              - continue rolando para carregar mais (máx. {maxRows} linhas por
               consulta).
             </span>
           ) : rows.length > 0 ? (
-            <span className="text-zinc-500"> — não há mais páginas.</span>
+            <span> - não há mais páginas.</span>
           ) : null}
         </p>
 
         {error ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            <span>{error}</span>
-            <button
-              className="rounded-md bg-red-700 px-2 py-1 text-xs font-semibold text-white hover:bg-red-800"
-              onClick={() => void loadMore()}
-              type="button"
-            >
-              Tentar de novo
-            </button>
-          </div>
+          <Alert tone="danger">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>{error}</span>
+              <Button
+                icon={RotateCcw}
+                onClick={() => void loadMore()}
+                size="sm"
+                type="button"
+                variant="danger"
+              >
+                Tentar de novo
+              </Button>
+            </div>
+          </Alert>
         ) : null}
 
         {nextPage != null ? (
@@ -207,17 +221,28 @@ export function PublicReportInfinite({
             ref={sentinelRef}
           >
             {loading ? (
-              <span className="text-sm text-zinc-500">A carregar mais…</span>
+              <LoadingState label="Carregando mais" />
             ) : (
-              <span className="text-xs text-zinc-400">
-                Role para ver mais resultados
-              </span>
+              <>
+                <span className="text-xs text-[var(--hd-ink-subtle)]">
+                  Role para ver mais resultados
+                </span>
+                <Button
+                  icon={ChevronDown}
+                  onClick={() => void loadMore()}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                >
+                  Carregar mais
+                </Button>
+              </>
             )}
           </div>
         ) : null}
 
         {!loading && nextPage == null && rows.length >= maxRows ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[var(--hd-ink-muted)]">
             Limite de {maxRows} linhas desta consulta atingido (proteção do
             servidor).
           </p>

@@ -1,24 +1,34 @@
 "use client";
 
+import type { FormEvent } from "react";
+import { useCallback, useMemo, useState } from "react";
+
+import { Bot, CheckCircle2, Play, Plus } from "lucide-react";
+
 import { ReportTable } from "@/features/public-reports";
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import { createReportAction } from "@/features/reports/server/actions";
-import type { FormEvent } from "react";
-import { useCallback, useMemo, useState } from "react";
+import {
+  Alert,
+  Button,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@/features/shared/components/ui";
 
 type DataSourceOption = { id: string; name: string };
 
 type SqlMode = "manual" | "gemini";
 
-const fieldClass =
-  "h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100";
-const textAreaClass =
-  "min-h-40 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100";
-
 /** Igual ao hidden `parameterDefinitions` do formulário. */
 const PARAMETER_DEFINITIONS_JSON = "[]";
 
-export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[] }) {
+export function NewReportForm({
+  dataSources,
+}: {
+  dataSources: DataSourceOption[];
+}) {
   const [mode, setMode] = useState<SqlMode>("manual");
   const [sql, setSql] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -31,7 +41,9 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
   const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [previewResult, setPreviewResult] = useState<ReportQueryResult | null>(null);
+  const [previewResult, setPreviewResult] = useState<ReportQueryResult | null>(
+    null,
+  );
 
   const verificationKey = useMemo(
     () => `${dataSourceId.trim()}|${sql.trim()}`,
@@ -39,12 +51,14 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
   );
 
   const queryTestOk =
-    verifiedKey !== null && verifiedKey === verificationKey && sql.trim().length >= 8;
+    verifiedKey !== null &&
+    verifiedKey === verificationKey &&
+    sql.trim().length >= 8;
 
-  const canTestQuery =
-    dataSourceId.trim().length > 0 && sql.trim().length >= 8;
+  const canTestQuery = dataSourceId.trim().length > 0 && sql.trim().length >= 8;
 
-  const canUseGemini = dataSourceId.trim().length > 0 && prompt.trim().length >= 8;
+  const canUseGemini =
+    dataSourceId.trim().length > 0 && prompt.trim().length >= 8;
 
   const handleGemini = useCallback(async () => {
     if (!dataSourceId.trim()) {
@@ -70,7 +84,12 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
         | { assumptions?: string[]; sql?: string }
         | { error?: { message?: string } };
 
-      if (!response.ok || !data || typeof data !== "object" || !("sql" in data)) {
+      if (
+        !response.ok ||
+        !data ||
+        typeof data !== "object" ||
+        !("sql" in data)
+      ) {
         const message =
           "error" in data && data.error?.message
             ? data.error.message
@@ -149,14 +168,18 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
 
       if (sql.trim().length < 8) {
         event.preventDefault();
-        setSubmitHint("Informe ou gere uma SQL com pelo menos 8 caracteres antes de criar.");
+        setSubmitHint(
+          "Informe ou gere uma SQL com pelo menos 8 caracteres antes de criar.",
+        );
 
         return;
       }
 
       if (!queryTestOk) {
         event.preventDefault();
-        setSubmitHint("Execute Testar consulta com sucesso antes de criar o relatório.");
+        setSubmitHint(
+          "Execute Testar consulta com sucesso antes de criar o relatório.",
+        );
 
         return;
       }
@@ -165,23 +188,17 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
   );
 
   return (
-    <form action={createReportAction} className="mt-4 space-y-5" onSubmit={handleSubmit}>
+    <form
+      action={createReportAction}
+      className="mt-4 space-y-5"
+      onSubmit={handleSubmit}
+    >
       <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-900" htmlFor="nr-name">
-            Nome
-          </label>
-          <input className={fieldClass} id="nr-name" name="name" minLength={2} required />
-        </div>
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-900"
-            htmlFor="nr-dataSourceId"
-          >
-            Fonte
-          </label>
-          <select
-            className={fieldClass}
+        <Field htmlFor="nr-name" label="Nome" required>
+          <Input id="nr-name" name="name" minLength={2} required />
+        </Field>
+        <Field htmlFor="nr-dataSourceId" label="Fonte" required>
+          <Select
             id="nr-dataSourceId"
             name="dataSourceId"
             onChange={(event) => setDataSourceId(event.target.value)}
@@ -194,24 +211,27 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
                 {dataSource.name}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
+        </Field>
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-zinc-900" htmlFor="nr-description">
-          Descrição
-        </label>
-        <input className={fieldClass} id="nr-description" name="description" />
-      </div>
+      <Field htmlFor="nr-description" label="Descrição">
+        <Input id="nr-description" name="description" />
+      </Field>
 
       <fieldset className="space-y-3">
-        <legend className="mb-2 text-sm font-medium text-zinc-900">SQL</legend>
-        <div className="flex flex-wrap gap-6" role="radiogroup" aria-label="Origem do SQL">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800">
+        <legend className="mb-2 text-sm font-semibold text-[var(--hd-ink)]">
+          SQL
+        </legend>
+        <div
+          className="inline-flex rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white p-1"
+          role="radiogroup"
+          aria-label="Origem do SQL"
+        >
+          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--hd-ink-muted)] has-[:checked]:bg-[var(--hd-orange-soft)] has-[:checked]:text-[var(--hd-orange-ink)]">
             <input
               checked={mode === "manual"}
-              className="h-4 w-4 border-zinc-300 text-emerald-700 focus:ring-emerald-600"
+              className="sr-only"
               name="sqlModeUi"
               onChange={() => setMode("manual")}
               type="radio"
@@ -219,10 +239,10 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
             />
             SQL manual
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800">
+          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--hd-ink-muted)] has-[:checked]:bg-[var(--hd-orange-soft)] has-[:checked]:text-[var(--hd-orange-ink)]">
             <input
               checked={mode === "gemini"}
-              className="h-4 w-4 border-zinc-300 text-emerald-700 focus:ring-emerald-600"
+              className="sr-only"
               name="sqlModeUi"
               onChange={() => setMode("gemini")}
               type="radio"
@@ -233,45 +253,35 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
         </div>
 
         {mode === "gemini" ? (
-          <div className="rounded-lg border border-zinc-200 bg-zinc-50/80 p-4 space-y-3">
-            <p className="text-xs text-zinc-600">
-              A fonte precisa ter schema sincronizado (Admin → Fontes → Atualizar schema). Descreva o
-              relatório desejado; o resultado aparece no campo SQL abaixo para revisão.
-            </p>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-800" htmlFor="nr-prompt">
-                Pedido em linguagem natural
-              </label>
-              <textarea
-                className="min-h-24 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-4">
+            <Field htmlFor="nr-prompt" label="Pedido em linguagem natural">
+              <Textarea
+                className="min-h-24"
                 id="nr-prompt"
                 onChange={(event) => setPrompt(event.target.value)}
                 placeholder="Ex.: total de pedidos por mês e por cliente no último ano"
                 value={prompt}
               />
-            </div>
-            <button
-              className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+            </Field>
+            <Button
               disabled={aiLoading || !canUseGemini}
+              icon={Bot}
               onClick={(event) => {
                 event.preventDefault();
                 void handleGemini();
               }}
               type="button"
+              variant="secondary"
             >
               {aiLoading ? "A gerar…" : "Gerar SQL com Gemini"}
-            </button>
-            {aiError ? (
-              <p className="text-sm text-red-700" role="alert">
-                {aiError}
-              </p>
-            ) : null}
+            </Button>
+            {aiError ? <Alert tone="danger">{aiError}</Alert> : null}
             {assumptions.length > 0 ? (
               <div>
-                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--hd-ink-muted)]">
                   Premissas
                 </p>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--hd-ink-muted)]">
                   {assumptions.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -281,12 +291,13 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
           </div>
         ) : null}
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-900" htmlFor="nr-sql">
-            {mode === "gemini" ? "SQL (revise antes de criar)" : "SQL"}
-          </label>
-          <textarea
-            className={textAreaClass}
+        <Field
+          htmlFor="nr-sql"
+          label={mode === "gemini" ? "SQL (revise antes de criar)" : "SQL"}
+          required={mode === "manual"}
+        >
+          <Textarea
+            className="min-h-40 font-mono"
             id="nr-sql"
             name="sql"
             onChange={(event) => setSql(event.target.value)}
@@ -298,13 +309,13 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
             required={mode === "manual"}
             value={sql}
           />
-        </div>
+        </Field>
 
-        <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
+        <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              className="rounded-md border border-emerald-700 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+            <Button
               disabled={!canTestQuery || previewLoading}
+              icon={Play}
               onClick={(event) => {
                 event.preventDefault();
                 void handleTestQuery();
@@ -312,24 +323,21 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
               type="button"
             >
               {previewLoading ? "A executar…" : "Testar consulta"}
-            </button>
+            </Button>
             {queryTestOk ? (
-              <span className="text-sm font-medium text-emerald-800">
+              <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
+                <CheckCircle2 aria-hidden className="h-4 w-4" />
                 Consulta válida — pode criar o relatório.
               </span>
             ) : (
-              <span className="text-sm text-zinc-600">
+              <span className="text-sm text-[var(--hd-ink-muted)]">
                 Obrigatório executar com sucesso antes de gravar.
               </span>
             )}
           </div>
-          {previewError ? (
-            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
-              {previewError}
-            </p>
-          ) : null}
+          {previewError ? <Alert tone="danger">{previewError}</Alert> : null}
           {queryTestOk && previewResult ? (
-            <div className="max-h-[min(24rem,70vh)] overflow-auto rounded-lg border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white">
               <ReportTable result={previewResult} />
             </div>
           ) : null}
@@ -337,22 +345,19 @@ export function NewReportForm({ dataSources }: { dataSources: DataSourceOption[]
       </fieldset>
 
       <input name="parameterDefinitions" type="hidden" value="[]" />
+      <input name="columnPresentation" type="hidden" value="" />
       <input name="status" type="hidden" value="draft" />
       <input name="publicAccess" type="hidden" value="open" />
 
-      {submitHint ? (
-        <p className="text-sm text-red-700" role="alert">
-          {submitHint}
-        </p>
-      ) : null}
+      {submitHint ? <Alert tone="danger">{submitHint}</Alert> : null}
 
-      <button
-        className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+      <Button
         disabled={!queryTestOk || previewLoading || aiLoading}
+        icon={Plus}
         type="submit"
       >
         Criar relatório
-      </button>
+      </Button>
     </form>
   );
 }

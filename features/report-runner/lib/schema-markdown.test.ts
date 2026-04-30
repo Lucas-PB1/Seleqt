@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPostgresSchemaMarkdown } from "./schema-markdown";
+import {
+  buildMysqlSchemaMarkdown,
+  buildPostgresSchemaMarkdown,
+} from "./schema-markdown";
 
 describe("buildPostgresSchemaMarkdown", () => {
   it("renders yaml, columns and joins", () => {
@@ -31,5 +34,25 @@ describe("buildPostgresSchemaMarkdown", () => {
     expect(markdown).toContain("engine: postgres");
     expect(markdown).toContain("## public.clientes");
     expect(markdown).toContain("pedidos.cliente_id");
+  });
+
+  it("renders MySQL engine metadata", () => {
+    const markdown = buildMysqlSchemaMarkdown({
+      schemaVersion: "v1",
+      defaultSchema: "database()",
+      columns: [
+        {
+          table_schema: "dna_development",
+          table_name: "users",
+          column_name: "id",
+          data_type: "bigint",
+          is_nullable: "NO",
+        },
+      ],
+      joins: [],
+    });
+
+    expect(markdown).toContain("engine: mysql");
+    expect(markdown).toContain("## dna_development.users");
   });
 });

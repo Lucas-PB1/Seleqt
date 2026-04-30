@@ -1,6 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { SignOutButton, requireAdminPage } from "@/features/auth";
+
+import { AdminNav } from "./admin-nav";
 
 export default async function AdminLayout({
   children,
@@ -10,39 +13,39 @@ export default async function AdminLayout({
   const { user } = await requireAdminPage();
 
   return (
-    <div className="min-h-screen bg-zinc-100 text-zinc-900">
-      <header className="border-b border-zinc-200 bg-white text-zinc-900">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div>
-            <Link className="text-lg font-semibold text-zinc-950" href="/admin">
-              Relatorios SQL
+    <div className="hd-shell min-h-screen text-[var(--hd-ink)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--hd-border)] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link
+              className="inline-flex shrink-0 items-center rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2"
+              href="/admin"
+            >
+              <Image
+                alt="HostDime"
+                className="h-10 w-auto"
+                height={80}
+                priority
+                src="/brand/hostdime-logo.png"
+                width={390}
+              />
             </Link>
-            <p className="text-sm text-zinc-500">{user.email}</p>
+            <div className="min-w-0 border-l border-[var(--hd-border)] pl-4">
+              <p className="text-sm font-semibold text-[var(--hd-ink)]">
+                Reports
+              </p>
+              <p className="truncate text-xs text-[var(--hd-ink-muted)]">
+                {user.email}
+              </p>
+            </div>
           </div>
-          <nav className="flex items-center gap-2">
-            <Link
-              className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
-              href="/admin/data-sources"
-            >
-              Fontes
-            </Link>
-            <Link
-              className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
-              href="/admin/reports"
-            >
-              Relatorios
-            </Link>
-            <Link
-              className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
-              href="/admin/reports/ver"
-            >
-              Explorar
-            </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminNav />
             <SignOutButton />
-          </nav>
+          </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }

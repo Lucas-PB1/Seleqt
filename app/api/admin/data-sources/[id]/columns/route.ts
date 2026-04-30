@@ -1,6 +1,6 @@
 import { requireAdminSession } from "@/features/auth/server/authorization";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { introspectPostgresSchema } from "@/features/report-runner/server/postgres";
+import { introspectDataSourceSchema } from "@/features/report-runner/server/sql-engines";
 import { notFound } from "@/features/shared/lib/app-error";
 import { jsonError, jsonOk } from "@/features/shared/server/json-response";
 
@@ -20,7 +20,7 @@ export async function GET(
       throw notFound("Fonte de dados nao encontrada.");
     }
 
-    const schema = await introspectPostgresSchema(dataSource);
+    const schema = await introspectDataSourceSchema(dataSource);
 
     const columns = schema.columns.map((row) => ({
       tableSchema: row.table_schema,

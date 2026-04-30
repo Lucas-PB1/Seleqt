@@ -1,14 +1,15 @@
 import "server-only";
 
 import {
-  assignUniqueParamNames,
-  parameterDefinitionsFromWireColumns,
   type SchemaColumnPick,
   type WireFilterColumnPayload,
+  assignUniqueParamNames,
+  parameterDefinitionsFromWireColumns,
 } from "@/features/ai-sql/lib/filter-columns";
 import { logAiSuggestion } from "@/features/ai-sql/server/ai-suggestion-repository";
 import { suggestSqlWithGemini } from "@/features/ai-sql/server/gemini";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
+import type { DataSourceType } from "@/features/data-sources/types";
 import type { ReportParameterDefinition } from "@/features/reports/types";
 import { badRequest, notFound } from "@/features/shared/lib/app-error";
 
@@ -16,7 +17,9 @@ function buildWireFiltersPrompt(
   currentSql: string,
   definitions: ReportParameterDefinition[],
   bindings: WireFilterColumnPayload[],
+  dataSourceType: DataSourceType,
 ): string {
+  const dialectLabel = dataSourceType === "mysql" ? "MySQL" : "PostgreSQL";
   const paramLines = definitions
     .map((definition) => {
       const label = definition.label ? ` — ${definition.label}` : "";
@@ -27,16 +30,18 @@ function buildWireFiltersPrompt(
   const mappingLines = bindings
     .map(
       (binding) =>
-        `- :${binding.paramName} -> coluna "${binding.tableSchema}.${binding.tableName}.${binding.columnName}" (PostgreSQL ${binding.dataType}); tipo de parametro ${binding.parameterType}.`,
+        `- :${binding.paramName} -> coluna "${binding.tableSchema}.${binding.tableName}.${binding.columnName}" (${dialectLabel} ${binding.dataType}); tipo de parametro ${binding.parameterType}.`,
     )
     .join("\n");
 
   return [
-    "TAREFA: Ajuste APENAS a consulta SQL abaixo para suportar os parametros nomeados listados (PostgreSQL :nome_snake).",
+    `TAREFA: Ajuste APENAS a consulta SQL abaixo para suportar os parametros nomeados listados (${dialectLabel} :nome_snake).`,
     "Use OBRIGATORIAMENTE o mapeamento parametro -> coluna abaixo para saber qual coluna filtrar em cada :param.",
     "Preserve joins, SELECT, GROUP BY, ORDER BY quando possivel; altere sobretudo o WHERE para filtros opcionais.",
     "Todos os parametros sao opcionais: quando :param for NULL ou texto vazio apos trim, ignore esse filtro.",
-    "Para texto em colunas de texto/nome use ILIKE parcial quando fizer sentido; para datas/timestamps compare com cast adequado.",
+    dataSourceType === "mysql"
+      ? "Para texto em colunas de texto/nome use LIKE + CONCAT quando fizer sentido; para datas/timestamps use funcoes MySQL."
+      : "Para texto em colunas de texto/nome use ILIKE parcial quando fizer sentido; para datas/timestamps compare com cast adequado.",
     "Nao invente colunas fora do mapeamento.",
     "",
     "Mapeamento parametro -> coluna fisica:",
@@ -92,7 +97,12 @@ export async function suggestSqlForDataSource(input: {
 
     const bindings = assignUniqueParamNames(picks);
     const definitions = parameterDefinitionsFromWireColumns(bindings);
-    const userPrompt = buildWireFiltersPrompt(sql, definitions, bindings);
+    const userPrompt = buildWireFiltersPrompt(
+      sql,
+      definitions,
+      bindings,
+      dataSource.type,
+    );
 
     const suggestion = await suggestSqlWithGemini({
       userPrompt,

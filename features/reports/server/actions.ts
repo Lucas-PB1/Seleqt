@@ -4,8 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdminSession } from "@/features/auth/server/authorization";
-import { reportInputSchema } from "@/features/reports/lib/validation";
-import { parseParameterDefinitions } from "@/features/reports/lib/validation";
+import {
+  parseColumnPresentation,
+  parseParameterDefinitions,
+  reportInputSchema,
+} from "@/features/reports/lib/validation";
 import { getReportRepository } from "@/features/reports/server/report-repository";
 import { slugify } from "@/features/shared/lib/ids";
 import { checkboxValue, optionalString } from "@/features/shared/lib/nullable";
@@ -41,6 +44,9 @@ function parseReportForm(formData: FormData) {
     publicAccess: formData.get("publicAccess") === "token" ? "token" : "open",
     publicTokenHash: publicToken ? hashSecret(publicToken) : undefined,
     defaultTimezone: parseDefaultTimezone(formData),
+    columnPresentation: parseColumnPresentation(
+      String(formData.get("columnPresentation") ?? ""),
+    ),
   });
 }
 

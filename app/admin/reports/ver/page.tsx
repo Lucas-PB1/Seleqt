@@ -1,11 +1,21 @@
 import Link from "next/link";
 
+import { ExternalLink, Filter, Search } from "lucide-react";
+
 import { listDataSourcesForAdmin } from "@/features/data-sources";
 import { listReportsForAdmin } from "@/features/reports";
 import type { Report } from "@/features/reports/types";
-
-const fieldClassName =
-  "h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  Field,
+  Input,
+  LinkButton,
+  PageHeader,
+  Select,
+} from "@/features/shared/components/ui";
 
 function filterReports(
   reports: Report[],
@@ -57,137 +67,145 @@ export default async function ReportsExplorePage({
   const filtered = filterReports(reports, fonte || undefined, q || undefined);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Relatórios
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950">
-          Escolher e abrir
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">
-          Filtre por fonte e nome, depois abra a página pública ou edite no admin. A vista pública só
-          funciona com relatório <strong>publicado</strong>, <strong>na landing</strong> e com{" "}
-          <strong>slug</strong> definido.
-        </p>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        description="Filtre, edite ou abra relatórios publicados."
+        eyebrow="Relatórios"
+        title="Explorar"
+      />
 
-      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <section className="hd-card overflow-hidden">
         <form
-          className="border-b border-zinc-100 px-4 py-4 sm:px-5"
+          className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-4 sm:px-5"
           action="/admin/reports/ver"
           method="get"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-600" htmlFor="filter-fonte">
-                Fonte de dados
-              </label>
-              <select
-                className={fieldClassName}
-                defaultValue={fonte}
-                id="filter-fonte"
-                name="fonte"
-              >
+            <Field htmlFor="filter-fonte" label="Fonte de dados">
+              <Select defaultValue={fonte} id="filter-fonte" name="fonte">
                 <option value="">Todas</option>
                 {dataSources.map((dataSource) => (
                   <option key={dataSource.id} value={dataSource.id}>
                     {dataSource.name}
                   </option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-600" htmlFor="filter-q">
-                Nome contém
-              </label>
-              <input
-                className={fieldClassName}
+              </Select>
+            </Field>
+            <Field htmlFor="filter-q" label="Nome contém">
+              <Input
                 defaultValue={q}
                 id="filter-q"
                 name="q"
                 placeholder="Ex.: vendas"
                 type="search"
               />
-            </div>
+            </Field>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
-              type="submit"
-            >
+            <Button icon={Filter} type="submit">
               Aplicar filtros
-            </button>
+            </Button>
             {(fonte || q) && (
-              <Link
-                className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-                href="/admin/reports/ver"
-              >
+              <LinkButton href="/admin/reports/ver" variant="secondary">
                 Limpar
-              </Link>
+              </LinkButton>
             )}
           </div>
         </form>
 
-        <div className="divide-y divide-zinc-100">
-          {filtered.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-zinc-500 sm:px-5">
-              Nenhum relatório com estes filtros.
-            </p>
-          ) : (
-            filtered.map((report) => {
-              const sourceName = sourceById.get(report.dataSourceId) ?? report.dataSourceId;
-              const openPublic = canOpenPublicPage(report);
-              const slug = report.publicSlug?.trim();
-
-              return (
-                <div
-                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                  key={report.id}
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-zinc-950">{report.name}</p>
-                    <p className="text-sm text-zinc-500">
-                      {sourceName} · {report.status === "published" ? "Publicado" : "Rascunho"} ·{" "}
-                      {report.publicEnabled ? "na landing" : "fora da landing"}
+        {filtered.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              description="Ajuste os filtros ou crie um novo relatório."
+              icon={Search}
+              title="Nenhum relatório encontrado"
+            />
+          </div>
+        ) : (
+          <DataTable
+            className="rounded-none border-0"
+            columns={[
+              {
+                key: "name",
+                header: "Relatório",
+                render: (report) => (
+                  <div className="min-w-64">
+                    <p className="font-semibold text-[var(--hd-ink)]">
+                      {report.name}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--hd-ink-muted)]">
+                      {sourceById.get(report.dataSourceId) ??
+                        report.dataSourceId}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
-                      href={`/admin/reports/${report.id}`}
-                    >
-                      Editar
-                    </Link>
-                    {openPublic && slug ? (
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                render: (report) => (
+                  <Badge
+                    tone={report.status === "published" ? "success" : "warning"}
+                  >
+                    {report.status === "published" ? "Publicado" : "Rascunho"}
+                  </Badge>
+                ),
+              },
+              {
+                key: "public",
+                header: "Landing",
+                render: (report) =>
+                  report.publicEnabled ? (
+                    <Badge tone="brand">Disponível</Badge>
+                  ) : (
+                    <Badge>Fora</Badge>
+                  ),
+              },
+              {
+                key: "actions",
+                header: "Ações",
+                align: "right",
+                render: (report) => {
+                  const openPublic = canOpenPublicPage(report);
+                  const slug = report.publicSlug?.trim();
+
+                  return (
+                    <div className="flex justify-end gap-2">
                       <Link
-                        className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
-                        href={`/r/${slug}`}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        title={
-                          report.publicAccess === "token"
-                            ? "Se o acesso for por token, use ?t=seu-token na URL."
-                            : undefined
-                        }
+                        className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                        href={`/admin/reports/${report.id}`}
                       >
-                        Ver página pública
+                        Editar
                       </Link>
-                    ) : (
-                      <span className="rounded-md bg-zinc-100 px-3 py-2 text-sm text-zinc-500">
-                        Página pública indisponível
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+                      {openPublic && slug ? (
+                        <Link
+                          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--hd-orange)] px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--hd-orange-strong)]"
+                          href={`/r/${slug}`}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          Abrir
+                          <ExternalLink aria-hidden className="h-4 w-4" />
+                        </Link>
+                      ) : (
+                        <Badge>Indisponível</Badge>
+                      )}
+                    </div>
+                  );
+                },
+              },
+            ]}
+            getRowKey={(report) => report.id}
+            rows={filtered}
+          />
+        )}
       </section>
 
-      <p className="text-center text-sm text-zinc-500">
-        <Link className="font-medium text-emerald-800 underline hover:text-emerald-900" href="/admin/reports">
+      <p className="text-center text-sm text-[var(--hd-ink-muted)]">
+        <Link
+          className="font-semibold text-[var(--hd-orange)] underline"
+          href="/admin/reports"
+        >
           Voltar a relatórios
         </Link>
       </p>

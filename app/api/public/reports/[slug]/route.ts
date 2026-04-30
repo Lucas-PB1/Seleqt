@@ -1,3 +1,4 @@
+import { parsePaginationParams } from "@/features/public-reports/lib/pagination";
 import { executePublishedReportBySlug } from "@/features/public-reports/server/public-report-service";
 import { jsonError, jsonOk } from "@/features/shared/server/json-response";
 
@@ -23,14 +24,18 @@ export async function GET(
   try {
     const { slug } = await params;
     const url = new URL(request.url);
+    const pagination = parsePaginationParams({
+      page: url.searchParams.get("page"),
+      pageSize: url.searchParams.get("pageSize"),
+    });
 
     return jsonOk(
       await executePublishedReportBySlug({
         slug,
         token: url.searchParams.get("t") ?? undefined,
         parameters: parametersFromUrl(url),
-        page: Number(url.searchParams.get("page") ?? 1),
-        pageSize: Number(url.searchParams.get("pageSize") ?? 50),
+        page: pagination.page,
+        pageSize: pagination.pageSize,
       }),
     );
   } catch (error) {

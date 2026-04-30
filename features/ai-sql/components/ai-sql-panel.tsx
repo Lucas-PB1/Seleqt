@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
-  columnKey,
   type SchemaColumnPick,
+  columnKey,
 } from "@/features/ai-sql/lib/filter-columns";
 import type { ReportParameterDefinition } from "@/features/reports/types";
+import { Alert, Button, Textarea } from "@/features/shared/components/ui";
 
 type AiState =
   | { status: "idle" }
@@ -35,11 +36,13 @@ export function AiSqlPanel({
   const [state, setState] = useState<AiState>({ status: "idle" });
 
   const [columns, setColumns] = useState<ApiColumn[]>([]);
-  const [columnsLoad, setColumnsLoad] = useState<
-    "idle" | "loading" | "error"
-  >("idle");
+  const [columnsLoad, setColumnsLoad] = useState<"idle" | "loading" | "error">(
+    "idle",
+  );
   const [columnSearch, setColumnSearch] = useState("");
-  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   useEffect(() => {
     if (!filterAssistant) {
@@ -47,10 +50,10 @@ export function AiSqlPanel({
     }
 
     let cancelled = false;
-    setColumnsLoad("loading");
 
     void (async () => {
       try {
+        setColumnsLoad("loading");
         const response = await fetch(
           `/api/admin/data-sources/${dataSourceId}/columns`,
         );
@@ -97,7 +100,8 @@ export function AiSqlPanel({
     }
 
     return columns.filter((column) => {
-      const haystack = `${column.tableSchema}.${column.tableName}.${column.columnName} ${column.dataType}`.toLowerCase();
+      const haystack =
+        `${column.tableSchema}.${column.tableName}.${column.columnName} ${column.dataType}`.toLowerCase();
       return haystack.includes(query);
     });
   }, [columns, columnSearch]);
@@ -116,8 +120,8 @@ export function AiSqlPanel({
 
   function readCurrentSql() {
     return (
-      document.querySelector<HTMLTextAreaElement>('textarea[name="sql"]')?.value ??
-      ""
+      document.querySelector<HTMLTextAreaElement>('textarea[name="sql"]')
+        ?.value ?? ""
     );
   }
 
@@ -195,6 +199,14 @@ export function AiSqlPanel({
 
     setState({ status: "loading", mode: "wire" });
     const currentSql = readCurrentSql();
+    if (currentSql.trim().length < 8) {
+      setState({
+        status: "error",
+        message: "Escreva a SQL no editor antes de aplicar filtros.",
+      });
+      return;
+    }
+
     const response = await fetch("/api/admin/ai/sql", {
       method: "POST",
       headers: {
@@ -250,24 +262,23 @@ export function AiSqlPanel({
   }
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
+    <section className="hd-card p-5">
       <div>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Gemini
         </p>
-        <h2 className="mt-2 text-lg font-semibold text-zinc-950">
+        <h2 className="mt-2 text-lg font-semibold text-[var(--hd-ink)]">
           Sugerir SQL
         </h2>
       </div>
       <div className="mt-4 space-y-3">
-        <textarea
-          className="min-h-24 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
+        <Textarea
+          className="min-h-24"
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="Ex.: listar receita mensal por cliente nos ultimos 12 meses"
+          placeholder="Ex.: listar receita mensal por cliente nos últimos 12 meses"
           value={prompt}
         />
-        <button
-          className="rounded-md bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:bg-zinc-400"
+        <Button
           disabled={state.status === "loading" || prompt.trim().length < 8}
           onClick={suggestSql}
           type="button"
@@ -275,21 +286,24 @@ export function AiSqlPanel({
           {state.status === "loading" && state.mode === "full"
             ? "Gerando..."
             : "Gerar rascunho"}
-        </button>
+        </Button>
       </div>
 
       {filterAssistant ? (
-        <div className="mt-8 border-t border-zinc-100 pt-6">
-          <h3 className="text-base font-semibold text-zinc-950">
+        <div className="mt-8 border-t border-[var(--hd-border)] pt-6">
+          <h3 className="text-base font-semibold text-[var(--hd-ink)]">
             Filtros por coluna (substitui o JSON manual)
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-            Marque as colunas em que o visitante poderá filtrar. O Gemini ajusta a SQL e preenche o
-            campo <strong>Parâmetros JSON</strong> ao aplicar.
+          <p className="mt-1 text-xs leading-relaxed text-[var(--hd-ink-muted)]">
+            Marque as colunas em que o visitante poderá filtrar. O Gemini ajusta
+            a SQL e preenche o campo <strong>Parâmetros JSON</strong> ao
+            aplicar.
           </p>
 
           {columnsLoad === "loading" ? (
-            <p className="mt-3 text-sm text-zinc-500">A carregar colunas…</p>
+            <p className="mt-3 text-sm text-[var(--hd-ink-muted)]">
+              A carregar colunas…
+            </p>
           ) : null}
           {columnsLoad === "error" ? (
             <p className="mt-3 text-sm text-red-600">
@@ -302,22 +316,22 @@ export function AiSqlPanel({
               <label className="mt-3 block">
                 <span className="sr-only">Procurar coluna</span>
                 <input
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-[var(--radius-control)] border border-[var(--hd-border-strong)] px-3 py-2 text-sm focus:border-[var(--hd-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--hd-orange-soft)]"
                   onChange={(event) => setColumnSearch(event.target.value)}
                   placeholder="Filtrar lista por tabela ou nome da coluna…"
                   type="search"
                   value={columnSearch}
                 />
               </label>
-              <div className="mt-3 max-h-72 overflow-y-auto rounded-md border border-zinc-200 bg-zinc-50/80 p-2">
+              <div className="mt-3 max-h-72 overflow-y-auto rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-2">
                 {grouped.length === 0 ? (
-                  <p className="px-2 py-4 text-center text-sm text-zinc-500">
+                  <p className="px-2 py-4 text-center text-sm text-[var(--hd-ink-muted)]">
                     Nenhuma coluna corresponde à pesquisa.
                   </p>
                 ) : (
                   grouped.map(([groupKey, rows]) => (
                     <div className="mb-4 last:mb-0" key={groupKey}>
-                      <p className="sticky top-0 bg-zinc-50/95 px-2 py-1 font-mono text-xs font-semibold text-zinc-700">
+                      <p className="sticky top-0 bg-[var(--hd-surface-muted)] px-2 py-1 font-mono text-xs font-semibold text-[var(--hd-ink-muted)]">
                         {groupKey}
                       </p>
                       <ul className="mt-1 space-y-1">
@@ -327,21 +341,21 @@ export function AiSqlPanel({
                           return (
                             <li key={key}>
                               <label
-                                className="flex cursor-pointer items-start gap-2 rounded px-2 py-1.5 text-sm hover:bg-white"
+                                className="flex cursor-pointer items-start gap-2 rounded-[var(--radius-control)] px-2 py-1.5 text-sm hover:bg-white"
                                 htmlFor={id}
                               >
                                 <input
                                   checked={selectedKeys.has(key)}
-                                  className="mt-1 h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600"
+                                  className="mt-1 h-4 w-4 rounded border-[var(--hd-border-strong)] text-[var(--hd-orange)] focus:ring-[var(--hd-orange)]"
                                   id={id}
                                   onChange={() => toggleColumn(column)}
                                   type="checkbox"
                                 />
                                 <span className="min-w-0 flex-1">
-                                  <span className="font-mono text-xs text-zinc-900">
+                                  <span className="font-mono text-xs text-[var(--hd-ink)]">
                                     {column.columnName}
                                   </span>
-                                  <span className="block text-xs text-zinc-500">
+                                  <span className="block text-xs text-[var(--hd-ink-muted)]">
                                     {column.dataType}
                                   </span>
                                 </span>
@@ -354,28 +368,20 @@ export function AiSqlPanel({
                   ))
                 )}
               </div>
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-xs text-[var(--hd-ink-muted)]">
                 {selectedKeys.size} coluna(s) selecionada(s)
               </p>
-              <button
-                className="mt-3 rounded-md border border-emerald-700 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
-                disabled={
-                  state.status === "loading" ||
-                  selectedKeys.size === 0 ||
-                  readCurrentSql().trim().length < 8
-                }
+              <Button
+                className="mt-3"
+                disabled={state.status === "loading" || selectedKeys.size === 0}
                 onClick={wireFiltersFromColumns}
-                title={
-                  readCurrentSql().trim().length < 8
-                    ? "Escreva SQL no campo acima primeiro"
-                    : undefined
-                }
                 type="button"
+                variant="secondary"
               >
                 {state.status === "loading" && state.mode === "wire"
                   ? "Ajustando SQL e parâmetros..."
                   : "Gemini: aplicar filtros à SQL e aos parâmetros"}
-              </button>
+              </Button>
             </>
           ) : null}
         </div>
@@ -383,17 +389,15 @@ export function AiSqlPanel({
 
       <div className="mt-4 space-y-3">
         {state.status === "error" ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {state.message}
-          </p>
+          <Alert tone="danger">{state.message}</Alert>
         ) : null}
         {state.status === "success" ? (
           <div className="space-y-3">
-            <pre className="overflow-auto rounded-md bg-zinc-950 p-4 text-sm text-zinc-100">
+            <pre className="overflow-auto rounded-[var(--radius-surface)] bg-[var(--hd-ink)] p-4 text-sm text-white">
               <code>{state.sql}</code>
             </pre>
             {state.assumptions.length > 0 ? (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--hd-ink-muted)]">
                 {state.assumptions.map((assumption) => (
                   <li key={assumption}>{assumption}</li>
                 ))}
@@ -401,18 +405,15 @@ export function AiSqlPanel({
             ) : null}
             {state.parameterDefinitions &&
             state.parameterDefinitions.length > 0 ? (
-              <p className="text-xs text-zinc-500">
-                Ao aplicar, o campo <strong>Parâmetros JSON</strong> é preenchido automaticamente.
+              <p className="text-xs text-[var(--hd-ink-muted)]">
+                Ao aplicar, o campo <strong>Parâmetros JSON</strong> é
+                preenchido automaticamente.
               </p>
             ) : null}
-            <button
-              className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-100"
-              onClick={applySql}
-              type="button"
-            >
+            <Button onClick={applySql} type="button" variant="secondary">
               Aplicar ao editor (SQL
               {state.parameterDefinitions?.length ? " + parâmetros" : ""})
-            </button>
+            </Button>
           </div>
         ) : null}
       </div>

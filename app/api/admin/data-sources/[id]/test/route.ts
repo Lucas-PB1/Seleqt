@@ -1,6 +1,6 @@
 import { requireAdminSession } from "@/features/auth/server/authorization";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { testPostgresConnection } from "@/features/report-runner/server/postgres";
+import { testDataSourceConnection } from "@/features/report-runner/server/sql-engines";
 import { notFound } from "@/features/shared/lib/app-error";
 import { jsonError, jsonOk } from "@/features/shared/server/json-response";
 
@@ -20,7 +20,7 @@ export async function GET(
       throw notFound("Fonte de dados nao encontrada.");
     }
 
-    return jsonOk(await testPostgresConnection(dataSource));
+    return jsonOk(await testDataSourceConnection(dataSource));
   } catch (error) {
     return jsonError(error);
   }

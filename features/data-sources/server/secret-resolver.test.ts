@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DataSource } from "@/features/data-sources/types";
-import { encryptPostgresUrlForStorage } from "@/features/shared/server/postgres-url-crypto";
+import {
+  encryptConnectionUrlForStorage,
+  encryptPostgresUrlForStorage,
+} from "@/features/shared/server/postgres-url-crypto";
 
-import { resolvePostgresConnectionForDataSource } from "./secret-resolver";
+import {
+  resolveConnectionUrlForDataSource,
+  resolvePostgresConnectionForDataSource,
+} from "./secret-resolver";
 
 describe("secret resolver", () => {
   afterEach(() => {
@@ -36,5 +42,21 @@ describe("secret resolver", () => {
     };
 
     expect(resolvePostgresConnectionForDataSource(ds)).toBe(url);
+  });
+
+  it("descriptografa URL generica para MySQL", () => {
+    vi.stubEnv("AUTH_SECRET", "test-secret-at-least-32-chars-long-enough");
+
+    const url = "mysql://u:p@127.0.0.1:3306/db";
+    const ds: DataSource = {
+      id: "ds_2",
+      name: "MySQL",
+      type: "mysql",
+      connectionEnc: encryptConnectionUrlForStorage(url),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    expect(resolveConnectionUrlForDataSource(ds)).toBe(url);
   });
 });

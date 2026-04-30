@@ -23,9 +23,16 @@ export function semanticFromDbType(
   }
 
   if (
-    ["int2", "int4", "int8", "integer", "bigint", "smallint"].some((type) =>
-      normalizedType.includes(type),
-    )
+    [
+      "int2",
+      "int4",
+      "int8",
+      "integer",
+      "bigint",
+      "smallint",
+      "mediumint",
+      "tinyint",
+    ].some((type) => normalizedType.includes(type))
   ) {
     return "integer";
   }

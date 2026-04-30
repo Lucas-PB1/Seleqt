@@ -16,8 +16,6 @@ describe("getUnsafePostgresDateSqlIssue", () => {
   });
 
   it("rejeita ''::interval", () => {
-    expect(
-      getUnsafePostgresDateSqlIssue("select ''::interval"),
-    ).not.toBeNull();
+    expect(getUnsafePostgresDateSqlIssue("select ''::interval")).not.toBeNull();
   });
 });

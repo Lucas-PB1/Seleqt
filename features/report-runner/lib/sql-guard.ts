@@ -45,7 +45,7 @@ export function normalizeSqlAsciiQuotes(sql: string): string {
 }
 
 const FORBIDDEN_SQL =
-  /\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy|call|do|execute|merge|vacuum|analyze)\b/i;
+  /\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy|call|do|execute|merge|vacuum|analyze|outfile|dumpfile|load_file)\b/i;
 
 function stripCommentsAndStrings(sql: string) {
   return sql
@@ -85,6 +85,8 @@ export type CompiledNamedSql = {
   values: unknown[];
 };
 
+export type SqlDialect = "postgres" | "mysql";
+
 /** Remove literais entre aspas simples para :nome não apanhar `:MI` em TO_CHAR(..., 'HH24:MI'). */
 function maskSingleQuotedLiterals(sql: string): {
   literals: string[];
@@ -119,6 +121,7 @@ export function compileNamedParameters(
   sql: string,
   valuesByName: Record<string, unknown>,
   parameterTypesByName?: Record<string, ParameterType>,
+  dialect: SqlDialect = "postgres",
 ): CompiledNamedSql {
   const { literals, masked } = maskSingleQuotedLiterals(
     normalizeSqlAsciiQuotes(sql),
@@ -130,6 +133,12 @@ export function compileNamedParameters(
     (_match, name: string) => {
       if (!(name in valuesByName)) {
         throw badRequest(`Parametro ausente: ${name}.`);
+      }
+
+      if (dialect === "mysql") {
+        values.push(valuesByName[name]);
+
+        return "?";
       }
 
       const existing = positions.get(name);
@@ -158,12 +167,24 @@ export function wrapWithPagination(
   compiled: CompiledNamedSql,
   page: number,
   pageSize: number,
+  maxRows = Number.MAX_SAFE_INTEGER,
+  dialect: SqlDialect = "postgres",
 ) {
   const limitPosition = compiled.values.length + 1;
   const offsetPosition = compiled.values.length + 2;
+  const offset = (page - 1) * pageSize;
+  const remainingRows = Math.max(maxRows - offset, 0);
+  const limit = Math.min(pageSize + 1, remainingRows + 1);
+
+  if (dialect === "mysql") {
+    return {
+      sql: `select * from (${compiled.sql}) report_query limit ? offset ?`,
+      values: [...compiled.values, limit, offset],
+    };
+  }
 
   return {
     sql: `select * from (${compiled.sql}) report_query limit $${limitPosition} offset $${offsetPosition}`,
-    values: [...compiled.values, pageSize + 1, (page - 1) * pageSize],
+    values: [...compiled.values, limit, offset],
   };
 }

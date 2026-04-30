@@ -1,18 +1,22 @@
 import "server-only";
 
 import { requireAdminSession } from "@/features/auth/server/authorization";
+import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
 import type {
   DataSource,
   DataSourceAdminListItem,
 } from "@/features/data-sources/types";
-import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
 
-export function toAdminListItem(dataSource: DataSource): DataSourceAdminListItem {
-  const { postgresConnectionEnc, ...rest } = dataSource;
+export function toAdminListItem(
+  dataSource: DataSource,
+): DataSourceAdminListItem {
+  const { connectionEnc, postgresConnectionEnc, ...rest } = dataSource;
+  const hasStoredConnection = Boolean(connectionEnc ?? postgresConnectionEnc);
 
   return {
     ...rest,
-    hasStoredPostgresUrl: Boolean(postgresConnectionEnc),
+    hasStoredConnection,
+    hasStoredPostgresUrl: hasStoredConnection,
   };
 }
 

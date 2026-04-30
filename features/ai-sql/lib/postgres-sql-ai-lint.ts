@@ -10,7 +10,7 @@ export function getUnsafePostgresDateSqlIssue(sql: string): string | null {
   }
 
   if (/\bINTERVAL\s+""/i.test(s)) {
-    return "uso de INTERVAL \"\" (literal vazio).";
+    return 'uso de INTERVAL "" (literal vazio).';
   }
 
   if (/''\s*::\s*interval/i.test(s)) {
@@ -18,7 +18,7 @@ export function getUnsafePostgresDateSqlIssue(sql: string): string | null {
   }
 
   if (/""\s*::\s*interval/i.test(s)) {
-    return "uso de \"\"::interval.";
+    return 'uso de ""::interval.';
   }
 
   // INTERVAL '   ' ou INTERVAL '' já cobertos de perto

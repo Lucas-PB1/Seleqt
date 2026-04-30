@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { executePostgresReport } from "@/features/report-runner/server/postgres";
+import { executeReportForDataSource } from "@/features/report-runner/server/sql-engines";
 import { logReportRun } from "@/features/report-runner/server/run-log-repository";
 import { getReportRepository } from "@/features/reports/server/report-repository";
 import { notFound, unauthorized } from "@/features/shared/lib/app-error";
@@ -42,7 +42,7 @@ export async function executePublishedReportBySlug(input: {
   }
 
   const start = performance.now();
-  const result = await executePostgresReport({
+  const result = await executeReportForDataSource({
     report,
     dataSource,
     parameters: input.parameters,

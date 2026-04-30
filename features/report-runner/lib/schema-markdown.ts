@@ -1,3 +1,5 @@
+import type { DataSourceType } from "@/features/data-sources/types";
+
 type SchemaColumn = {
   table_schema: string;
   table_name: string;
@@ -15,15 +17,18 @@ type SchemaJoin = {
   foreign_column_name: string;
 };
 
-export function buildPostgresSchemaMarkdown(input: {
+type BuildSchemaMarkdownInput = {
+  engine: DataSourceType;
   schemaVersion: string;
   defaultSchema: string;
   columns: SchemaColumn[];
   joins: SchemaJoin[];
-}) {
+};
+
+export function buildSqlSchemaMarkdown(input: BuildSchemaMarkdownInput) {
   const lines = [
     "---",
-    "engine: postgres",
+    `engine: ${input.engine}`,
     `schemaVersion: ${input.schemaVersion}`,
     `defaultSchema: ${input.defaultSchema}`,
     "---",
@@ -61,4 +66,16 @@ export function buildPostgresSchemaMarkdown(input: {
   }
 
   return `${lines.join("\n").trim()}\n`;
+}
+
+export function buildPostgresSchemaMarkdown(
+  input: Omit<BuildSchemaMarkdownInput, "engine">,
+) {
+  return buildSqlSchemaMarkdown({ ...input, engine: "postgres" });
+}
+
+export function buildMysqlSchemaMarkdown(
+  input: Omit<BuildSchemaMarkdownInput, "engine">,
+) {
+  return buildSqlSchemaMarkdown({ ...input, engine: "mysql" });
 }

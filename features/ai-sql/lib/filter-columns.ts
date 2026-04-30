@@ -1,4 +1,7 @@
-import type { ParameterType, ReportParameterDefinition } from "@/features/reports/types";
+import type {
+  ParameterType,
+  ReportParameterDefinition,
+} from "@/features/reports/types";
 
 export type SchemaColumnPick = {
   tableSchema: string;

@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { UserPlus } from "lucide-react";
 
 import {
   getFirebaseClientAuth,
   isFirebaseGoogleClientConfigured,
 } from "@/features/auth/client/firebase-app";
+import { Alert, Button, Field, Input } from "@/features/shared/components/ui";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -29,7 +33,7 @@ export function RegisterForm() {
     const confirm = String(formData.get("confirm") ?? "");
 
     if (password !== confirm) {
-      setMessage("As senhas nao conferem.");
+      setMessage("As senhas não conferem.");
       return;
     }
 
@@ -40,7 +44,7 @@ export function RegisterForm() {
 
     if (!firebaseReady) {
       setMessage(
-        "Firebase nao configurado no cliente: defina NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN e NEXT_PUBLIC_FIREBASE_PROJECT_ID.",
+        "Firebase não configurado no cliente: defina NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN e NEXT_PUBLIC_FIREBASE_PROJECT_ID.",
       );
       return;
     }
@@ -61,18 +65,18 @@ export function RegisterForm() {
           : "";
 
       if (code === "auth/email-already-in-use") {
-        setMessage("Este e-mail ja esta cadastrado. Use a tela de login.");
+        setMessage("Este e-mail já está cadastrado. Use a tela de login.");
       } else if (code === "auth/weak-password") {
         setMessage("Senha muito fraca.");
       } else if (code === "auth/invalid-email") {
-        setMessage("E-mail invalido.");
+        setMessage("E-mail inválido.");
       } else if (code === "auth/operation-not-allowed") {
         setMessage(
           "Login por e-mail/senha desativado no Firebase. Ative em Authentication > Sign-in method.",
         );
       } else {
         setMessage(
-          "Nao foi possivel criar a conta. Confira o console do Firebase e se o provedor E-mail/senha esta ativo.",
+          "Não foi possível criar a conta. Confira o console do Firebase e se o provedor E-mail/senha está ativo.",
         );
       }
     } finally {
@@ -81,97 +85,82 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="hd-card w-full max-w-md p-6">
       <div className="mb-6">
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+        <Image
+          alt="HostDime"
+          className="h-10 w-auto"
+          height={80}
+          priority
+          src="/brand/hostdime-logo.png"
+          width={390}
+        />
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Admin
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-zinc-950">
+        <h1 className="mt-2 text-2xl font-semibold text-[var(--hd-ink)]">
           Criar conta
         </h1>
-        <p className="mt-2 text-sm text-zinc-600">
-          A conta e criada no Firebase. Depois de entrar, seu e-mail precisa
-          estar em{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs">
+        <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
+          A conta é criada no Firebase. O acesso ao admin respeita{" "}
+          <code className="rounded bg-[var(--hd-surface-muted)] px-1 text-xs">
             ADMIN_EMAIL_ALLOWLIST
-          </code>{" "}
-          (ou deixe a lista vazia em desenvolvimento para aceitar qualquer
-          e-mail).
+          </code>
+          .
         </p>
       </div>
 
       <form className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-800"
-            htmlFor="register-email"
-          >
-            E-mail
-          </label>
-          <input
+        <Field htmlFor="register-email" label="E-mail" required>
+          <Input
             autoComplete="email"
-            className="h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
             id="register-email"
             name="email"
             required
             type="email"
           />
-        </div>
+        </Field>
 
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-800"
-            htmlFor="register-password"
-          >
-            Senha
-          </label>
-          <input
+        <Field htmlFor="register-password" label="Senha" required>
+          <Input
             autoComplete="new-password"
-            className="h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
             id="register-password"
             name="password"
             minLength={6}
             required
             type="password"
           />
-        </div>
+        </Field>
 
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-800"
-            htmlFor="register-confirm"
-          >
-            Confirmar senha
-          </label>
-          <input
+        <Field htmlFor="register-confirm" label="Confirmar senha" required>
+          <Input
             autoComplete="new-password"
-            className="h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
             id="register-confirm"
             name="confirm"
             minLength={6}
             required
             type="password"
           />
-        </div>
+        </Field>
 
-        {message ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {message}
-          </p>
-        ) : null}
+        {message ? <Alert tone="danger">{message}</Alert> : null}
 
-        <button
-          className="flex h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
+        <Button
+          className="w-full"
           disabled={pending}
+          icon={UserPlus}
           type="submit"
         >
           {pending ? "Criando conta..." : "Cadastrar"}
-        </button>
+        </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-zinc-600">
-        <Link className="font-medium text-emerald-800 hover:underline" href="/login">
-          Ja tenho conta — entrar
+      <p className="mt-6 text-center text-sm text-[var(--hd-ink-muted)]">
+        <Link
+          className="font-semibold text-[var(--hd-orange)] hover:underline"
+          href="/login"
+        >
+          Já tenho conta - entrar
         </Link>
       </p>
     </div>

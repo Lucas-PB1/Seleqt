@@ -70,3 +70,12 @@ export function parseParameterDefinitions(value: string) {
   const parsed = JSON.parse(value) as unknown;
   return z.array(parameterDefinitionSchema).parse(parsed);
 }
+
+export function parseColumnPresentation(value: string) {
+  if (!value.trim()) {
+    return undefined;
+  }
+
+  const parsed = JSON.parse(value) as unknown;
+  return z.record(z.string(), columnPresentationSchema).parse(parsed);
+}

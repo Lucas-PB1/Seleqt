@@ -8,12 +8,13 @@ import {
   dataSourceUpdateSchema,
 } from "@/features/data-sources/lib/validation";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { buildPostgresSchemaMarkdown } from "@/features/report-runner/lib/schema-markdown";
 import {
-  introspectPostgresSchema,
-  introspectPostgresSchemaFromConnectionString,
-  testPostgresConnectionString,
-} from "@/features/report-runner/server/postgres";
+  buildSchemaMarkdownForType,
+  dataSourceTypeLabels,
+  introspectDataSourceSchema,
+  introspectSchemaFromConnectionStringForType,
+  testConnectionStringForType,
+} from "@/features/report-runner/server/sql-engines";
 import {
   badRequest,
   integrationError,
@@ -25,8 +26,8 @@ import { optionalString } from "@/features/shared/lib/nullable";
 function parseCreateForm(formData: FormData) {
   return dataSourceCreateSchema.parse({
     name: formData.get("name"),
-    type: "postgres",
-    postgresConnectionUrl: String(formData.get("postgresConnectionUrl") ?? ""),
+    type: formData.get("type"),
+    connectionUrl: String(formData.get("connectionUrl") ?? ""),
     schemaVersion: optionalString(formData.get("schemaVersion")),
     schemaDoc: optionalString(formData.get("schemaDoc")),
   });
@@ -35,12 +36,9 @@ function parseCreateForm(formData: FormData) {
 function parseUpdateForm(formData: FormData) {
   return dataSourceUpdateSchema.parse({
     name: formData.get("name"),
-    type: "postgres",
-    postgresConnectionUrl: optionalString(
-      formData.get("postgresConnectionUrl"),
-    ),
-    clearStoredPostgresConnection:
-      formData.get("clearStoredPostgresConnection") === "on",
+    type: formData.get("type"),
+    connectionUrl: optionalString(formData.get("connectionUrl")),
+    clearStoredConnection: formData.get("clearStoredConnection") === "on",
     schemaVersion: optionalString(formData.get("schemaVersion")),
     schemaDoc: optionalString(formData.get("schemaDoc")),
   });
@@ -49,13 +47,14 @@ function parseUpdateForm(formData: FormData) {
 export async function createDataSourceAction(formData: FormData) {
   await requireAdminSession();
   const parsed = parseCreateForm(formData);
-  const url = parsed.postgresConnectionUrl.trim();
+  const url = parsed.connectionUrl.trim();
+  const typeLabel = dataSourceTypeLabels[parsed.type];
 
   try {
-    const test = await testPostgresConnectionString(url);
+    const test = await testConnectionStringForType(parsed.type, url);
 
     if (!test.ok) {
-      throw integrationError("Conexao Postgres recusou antes de gravar.");
+      throw integrationError(`Conexao ${typeLabel} recusou antes de gravar.`);
     }
   } catch (error) {
     if (isAppError(error)) {
@@ -63,14 +62,17 @@ export async function createDataSourceAction(formData: FormData) {
     }
 
     throw integrationError(
-      "Nao foi possivel ligar ao Postgres. Verifique a URL antes de salvar.",
+      `Nao foi possivel ligar ao ${typeLabel}. Verifique a URL antes de salvar.`,
     );
   }
 
   let schema;
 
   try {
-    schema = await introspectPostgresSchemaFromConnectionString(url);
+    schema = await introspectSchemaFromConnectionStringForType(
+      parsed.type,
+      url,
+    );
   } catch (error) {
     if (isAppError(error)) {
       throw error;
@@ -82,16 +84,16 @@ export async function createDataSourceAction(formData: FormData) {
   }
 
   const schemaVersion = new Date().toISOString().slice(0, 10);
-  const schemaDoc = buildPostgresSchemaMarkdown({
+  const schemaDoc = buildSchemaMarkdownForType({
+    type: parsed.type,
     schemaVersion,
-    defaultSchema: "public",
     ...schema,
   });
 
   await getDataSourceRepository().create({
     name: parsed.name,
-    type: "postgres",
-    postgresConnectionUrl: url,
+    type: parsed.type,
+    connectionUrl: url,
     schemaVersion,
     schemaDoc,
   });
@@ -103,14 +105,27 @@ export async function updateDataSourceAction(formData: FormData) {
   await requireAdminSession();
   const id = String(formData.get("id") ?? "");
   const parsed = parseUpdateForm(formData);
-  const newUrl = parsed.postgresConnectionUrl?.trim();
+  const newUrl = parsed.connectionUrl?.trim();
+  const typeLabel = dataSourceTypeLabels[parsed.type];
+  const repository = getDataSourceRepository();
+  const existing = await repository.get(id);
+
+  if (!existing) {
+    throw notFound("Fonte de dados nao encontrada.");
+  }
+
+  if (existing.type !== parsed.type && !newUrl) {
+    throw badRequest(
+      "Informe uma nova URL de conexao ao trocar o tipo da fonte.",
+    );
+  }
 
   if (newUrl) {
     try {
-      const test = await testPostgresConnectionString(newUrl);
+      const test = await testConnectionStringForType(parsed.type, newUrl);
 
       if (!test.ok) {
-        throw integrationError("Conexao Postgres recusou antes de gravar.");
+        throw integrationError(`Conexao ${typeLabel} recusou antes de gravar.`);
       }
     } catch (error) {
       if (isAppError(error)) {
@@ -118,12 +133,12 @@ export async function updateDataSourceAction(formData: FormData) {
       }
 
       throw integrationError(
-        "Nao foi possivel validar a nova URL Postgres antes de gravar.",
+        `Nao foi possivel validar a nova URL ${typeLabel} antes de gravar.`,
       );
     }
   }
 
-  await getDataSourceRepository().update(id, parsed);
+  await repository.update(id, parsed);
   revalidatePath("/admin/data-sources");
 }
 
@@ -134,7 +149,7 @@ export async function deleteDataSourceAction(formData: FormData) {
   revalidatePath("/admin/data-sources");
 }
 
-/** Introspeciona o Postgres e grava `schemaDoc` + `schemaVersion` na fonte (mesmo fluxo que "Gerar schema", mas persiste). */
+/** Introspeciona a fonte e grava `schemaDoc` + `schemaVersion`. */
 export async function syncDataSourceSchemaAction(formData: FormData) {
   await requireAdminSession();
   const id = String(formData.get("id") ?? "").trim();
@@ -150,16 +165,16 @@ export async function syncDataSourceSchemaAction(formData: FormData) {
   }
 
   const schemaVersion = new Date().toISOString().slice(0, 10);
-  const schema = await introspectPostgresSchema(existing);
-  const markdown = buildPostgresSchemaMarkdown({
+  const schema = await introspectDataSourceSchema(existing);
+  const markdown = buildSchemaMarkdownForType({
+    type: existing.type,
     schemaVersion,
-    defaultSchema: "public",
     ...schema,
   });
 
   await getDataSourceRepository().update(id, {
     name: existing.name,
-    type: "postgres",
+    type: existing.type,
     schemaVersion,
     schemaDoc: markdown,
   });

@@ -1,6 +1,7 @@
 export type {
   DataSource,
   DataSourceAdminListItem,
+  DataSourceType,
 } from "@/features/data-sources/types";
 export {
   createDataSourceAction,

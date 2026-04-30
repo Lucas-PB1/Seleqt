@@ -1,24 +1,43 @@
+import { z } from "zod";
+
 import { requireAdminSession } from "@/features/auth/server/authorization";
-import { postgresUrlSchema } from "@/features/data-sources/lib/validation";
-import { buildPostgresSchemaMarkdown } from "@/features/report-runner/lib/schema-markdown";
 import {
-  introspectPostgresSchemaFromConnectionString,
-  testPostgresConnectionString,
-} from "@/features/report-runner/server/postgres";
+  connectionUrlSchema,
+  dataSourceTypeSchema,
+  validateConnectionUrlForType,
+} from "@/features/data-sources/lib/validation";
+import {
+  buildSchemaMarkdownForType,
+  dataSourceTypeLabels,
+  introspectSchemaFromConnectionStringForType,
+  testConnectionStringForType,
+} from "@/features/report-runner/server/sql-engines";
 import {
   badRequest,
   integrationError,
   isAppError,
 } from "@/features/shared/lib/app-error";
 import { jsonError, jsonOk } from "@/features/shared/server/json-response";
-import { z } from "zod";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const bodySchema = z.object({
-  postgresConnectionUrl: postgresUrlSchema,
-});
+const bodySchema = z
+  .object({
+    connectionUrl: connectionUrlSchema,
+    type: dataSourceTypeSchema,
+  })
+  .superRefine((data, ctx) => {
+    const issue = validateConnectionUrlForType(data.type, data.connectionUrl);
+
+    if (issue) {
+      ctx.addIssue({
+        code: "custom",
+        message: issue,
+        path: ["connectionUrl"],
+      });
+    }
+  });
 
 export async function POST(request: Request) {
   try {
@@ -27,36 +46,39 @@ export async function POST(request: Request) {
     const parsed = bodySchema.safeParse(json);
 
     if (!parsed.success) {
-      const message =
-        parsed.error.issues[0]?.message ?? "Payload invalido.";
+      const message = parsed.error.issues[0]?.message ?? "Payload invalido.";
 
       return jsonError(badRequest(message));
     }
 
-    const url = parsed.data.postgresConnectionUrl.trim();
+    const url = parsed.data.connectionUrl.trim();
+    const typeLabel = dataSourceTypeLabels[parsed.data.type];
 
     let test;
 
     try {
-      test = await testPostgresConnectionString(url);
+      test = await testConnectionStringForType(parsed.data.type, url);
     } catch (error) {
       if (isAppError(error)) {
         throw error;
       }
 
       throw integrationError(
-        "Nao foi possivel ligar ao Postgres. Verifique a URL (host, porta, utilizador e senha).",
+        `Nao foi possivel ligar ao ${typeLabel}. Verifique a URL (host, porta, utilizador e senha).`,
       );
     }
 
     if (!test.ok) {
-      throw integrationError("Conexao Postgres recusou (SELECT 1).");
+      throw integrationError(`Conexao ${typeLabel} recusou (SELECT 1).`);
     }
 
     let schema;
 
     try {
-      schema = await introspectPostgresSchemaFromConnectionString(url);
+      schema = await introspectSchemaFromConnectionStringForType(
+        parsed.data.type,
+        url,
+      );
     } catch (error) {
       if (isAppError(error)) {
         throw error;
@@ -68,9 +90,9 @@ export async function POST(request: Request) {
     }
 
     const schemaVersion = new Date().toISOString().slice(0, 10);
-    const schemaMarkdown = buildPostgresSchemaMarkdown({
+    const schemaMarkdown = buildSchemaMarkdownForType({
+      type: parsed.data.type,
       schemaVersion,
-      defaultSchema: "public",
       ...schema,
     });
 

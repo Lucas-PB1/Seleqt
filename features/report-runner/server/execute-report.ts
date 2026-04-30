@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { executePostgresReport } from "@/features/report-runner/server/postgres";
+import { executeReportForDataSource } from "@/features/report-runner/server/sql-engines";
 import { logReportRun } from "@/features/report-runner/server/run-log-repository";
 import { parseParameterDefinitions } from "@/features/reports/lib/validation";
 import { getReportRepository } from "@/features/reports/server/report-repository";
@@ -29,7 +29,7 @@ export async function executeReportById(input: {
   }
 
   const start = performance.now();
-  const result = await executePostgresReport({
+  const result = await executeReportForDataSource({
     report,
     dataSource,
     parameters: input.parameters,
@@ -86,7 +86,7 @@ export async function executeReportPreviewDraft(input: {
     updatedAt: nowIso(),
   };
 
-  return executePostgresReport({
+  return executeReportForDataSource({
     report: draftReport,
     dataSource,
     parameters: input.parameters,

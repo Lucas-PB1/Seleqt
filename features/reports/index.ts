@@ -1,5 +1,6 @@
 export type { Report } from "@/features/reports/types";
 export { NewReportForm } from "@/features/reports/components/new-report-form";
+export { ReportConfigurationEditor } from "@/features/reports/components/report-configuration-editor";
 export { ReportPreviewPanel } from "@/features/reports/components/report-preview-panel";
 export {
   createReportAction,

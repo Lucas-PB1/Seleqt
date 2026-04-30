@@ -1,11 +1,20 @@
 import Link from "next/link";
 
+import { BarChart3, Plus } from "lucide-react";
+
 import { listDataSourcesForAdmin } from "@/features/data-sources";
 import {
   NewReportForm,
   deleteReportAction,
   listReportsForAdmin,
 } from "@/features/reports";
+import {
+  Badge,
+  DataTable,
+  EmptyState,
+  PageHeader,
+} from "@/features/shared/components/ui";
+import { ConfirmSubmitButton } from "@/features/shared/components/ui/confirm-submit-button";
 
 export default async function ReportsPage() {
   const [reports, dataSources] = await Promise.all([
@@ -19,23 +28,19 @@ export default async function ReportsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10">
-      <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Relatórios
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950">
-          SQL manual revisado
-        </h1>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        description="Crie, valide e publique consultas SQL para páginas internas ou públicas."
+        eyebrow="Relatórios"
+        title="SQL revisado"
+      />
 
-      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-        <div className="border-b border-zinc-100 px-5 py-4">
-          <h2 className="text-lg font-semibold text-zinc-950">Novo relatório</h2>
-          <p className="mt-1 text-sm text-zinc-600">
-            <strong>SQL manual</strong> ou <strong>Gerar com Gemini</strong>. Depois use{" "}
-            <strong>Testar consulta</strong> (pré-visualização na base); só então{" "}
-            <strong>Criar relatório</strong> fica disponível.
+      <section className="hd-card overflow-hidden">
+        <div className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-5 py-4">
+          <h2 className="hd-section-title">Novo relatório</h2>
+          <p className="mt-1 text-sm text-[var(--hd-ink-muted)]">
+            Use SQL manual ou uma sugestão do Gemini, valide a consulta e salve
+            como rascunho.
           </p>
         </div>
         <div className="px-5 pb-5 pt-2">
@@ -43,43 +48,106 @@ export default async function ReportsPage() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-        <div className="border-b border-zinc-100 px-5 py-4">
-          <h2 className="text-lg font-semibold text-zinc-950">Cadastrados</h2>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="hd-section-title">Cadastrados</h2>
+            <p className="text-sm text-[var(--hd-ink-muted)]">
+              {reports.length} relatório(s) no ambiente.
+            </p>
+          </div>
+          <Link
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-4 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+            href="/admin/reports/ver"
+          >
+            <BarChart3 aria-hidden className="h-4 w-4" />
+            Explorar
+          </Link>
         </div>
-        <div className="divide-y divide-zinc-100">
-          {reports.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-zinc-500">Nenhum relatório criado.</p>
-          ) : (
-            reports.map((report) => (
-              <div
-                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
-                key={report.id}
-              >
-                <div>
-                  <Link
-                    className="font-medium text-zinc-950 hover:text-emerald-700"
-                    href={`/admin/reports/${report.id}`}
+        {reports.length === 0 ? (
+          <EmptyState
+            action={
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--hd-orange)]">
+                <Plus aria-hidden className="h-4 w-4" />
+                Use o formulário acima
+              </span>
+            }
+            description="Relatórios criados aparecem aqui com status, publicação e ações rápidas."
+            icon={BarChart3}
+            title="Nenhum relatório criado"
+          />
+        ) : (
+          <DataTable
+            columns={[
+              {
+                key: "name",
+                header: "Relatório",
+                render: (report) => (
+                  <div>
+                    <Link
+                      className="font-semibold text-[var(--hd-ink)] hover:text-[var(--hd-orange)]"
+                      href={`/admin/reports/${report.id}`}
+                    >
+                      {report.name}
+                    </Link>
+                    <p className="mt-1 text-xs text-[var(--hd-ink-muted)]">
+                      {report.publicSlug
+                        ? `/r/${report.publicSlug}`
+                        : "Sem slug público"}
+                    </p>
+                  </div>
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                render: (report) => (
+                  <Badge
+                    tone={report.status === "published" ? "success" : "warning"}
                   >
-                    {report.name}
-                  </Link>
-                  <p className="text-sm text-zinc-500">
-                    {report.status} · {report.publicEnabled ? "público" : "privado"}
-                  </p>
-                </div>
-                <form action={deleteReportAction}>
-                  <input name="id" type="hidden" value={report.id} />
-                  <button
-                    className="text-sm font-medium text-red-700 hover:text-red-800"
-                    type="submit"
-                  >
-                    Excluir
-                  </button>
-                </form>
-              </div>
-            ))
-          )}
-        </div>
+                    {report.status === "published" ? "Publicado" : "Rascunho"}
+                  </Badge>
+                ),
+              },
+              {
+                key: "public",
+                header: "Acesso",
+                render: (report) =>
+                  report.publicEnabled ? (
+                    <Badge tone="brand">Landing</Badge>
+                  ) : (
+                    <Badge>Privado</Badge>
+                  ),
+              },
+              {
+                key: "actions",
+                header: "Ações",
+                align: "right",
+                render: (report) => (
+                  <div className="flex justify-end gap-2">
+                    <Link
+                      className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                      href={`/admin/reports/${report.id}`}
+                    >
+                      Editar
+                    </Link>
+                    <form action={deleteReportAction}>
+                      <input name="id" type="hidden" value={report.id} />
+                      <ConfirmSubmitButton
+                        message={`Excluir o relatório "${report.name}"?`}
+                        variant="danger"
+                      >
+                        Excluir
+                      </ConfirmSubmitButton>
+                    </form>
+                  </div>
+                ),
+              },
+            ]}
+            getRowKey={(report) => report.id}
+            rows={reports}
+          />
+        )}
       </section>
     </div>
   );

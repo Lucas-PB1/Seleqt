@@ -1,8 +1,9 @@
 import { type FieldDef, Pool } from "pg";
 import "server-only";
 
-import { resolvePostgresConnectionForDataSource } from "@/features/data-sources/server/secret-resolver";
+import { resolveConnectionUrlForDataSource } from "@/features/data-sources/server/secret-resolver";
 import type { DataSource } from "@/features/data-sources/types";
+import { applyColumnPresentation } from "@/features/report-runner/lib/column-presentation";
 import { validateReportParameters } from "@/features/report-runner/lib/parameters";
 import { postgresTypeName } from "@/features/report-runner/lib/postgres-types";
 import { semanticFromDbType } from "@/features/report-runner/lib/semantic-types";
@@ -38,7 +39,7 @@ const pools = new Map<string, Pool>();
 const lastResolvedUrlByDataSourceId = new Map<string, string>();
 
 function getPool(dataSource: DataSource) {
-  const connectionString = resolvePostgresConnectionForDataSource(dataSource);
+  const connectionString = resolveConnectionUrlForDataSource(dataSource);
   const prevUrl = lastResolvedUrlByDataSourceId.get(dataSource.id);
 
   if (prevUrl !== undefined && prevUrl !== connectionString) {
@@ -196,7 +197,7 @@ export async function executePostgresReport(input: {
     parameterValues,
     parameterTypesByName,
   );
-  const paginated = wrapWithPagination(compiled, page, pageSize);
+  const paginated = wrapWithPagination(compiled, page, pageSize, maxRows);
   const pool = getPool(input.dataSource);
   const client = await pool.connect();
 
@@ -216,13 +217,18 @@ export async function executePostgresReport(input: {
     const result = await client.query(paginated.sql, sanitizedValues);
     await client.query("commit");
 
-    const rows = result.rows.slice(0, pageSize);
     const offset = (page - 1) * pageSize;
+    const remainingRows = Math.max(maxRows - offset, 0);
+    const visibleLimit = Math.min(pageSize, remainingRows);
+    const rows = result.rows.slice(0, visibleLimit);
     const hasMore =
-      result.rows.length > pageSize && offset + pageSize < maxRows;
+      result.rows.length > visibleLimit && offset + visibleLimit < maxRows;
 
     return {
-      columns: columnsFromFields(result.fields),
+      columns: applyColumnPresentation(
+        columnsFromFields(result.fields),
+        input.report,
+      ),
       rows,
       pageInfo: {
         page,

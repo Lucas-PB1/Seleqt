@@ -12,9 +12,11 @@ export type ColumnSemantic =
 
 export type ReportColumn = {
   name: string;
+  label?: string;
   dbType: string;
   semantic: ColumnSemantic;
   nullable: boolean;
+  format?: string;
 };
 
 export type ReportQueryResult = {

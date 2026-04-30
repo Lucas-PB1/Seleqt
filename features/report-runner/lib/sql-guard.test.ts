@@ -37,6 +37,22 @@ describe("sql guard", () => {
     expect(compiled.values).toEqual([10, "pago"]);
   });
 
+  it("compiles named parameters for MySQL positional binds", () => {
+    const compiled = compileNamedParameters(
+      "select * from vendas where cliente_id = :clienteId and status = :status or status = :status",
+      {
+        clienteId: 10,
+        status: "pago",
+      },
+      undefined,
+      "mysql",
+    );
+
+    expect(compiled.sql).toContain("cliente_id = ?");
+    expect(compiled.sql).toContain("status = ? or status = ?");
+    expect(compiled.values).toEqual([10, "pago", "pago"]);
+  });
+
   it("nao trata :MI ou :SS dentro de literais TO_CHAR como parametros nomeados", () => {
     const sql =
       "select to_char(emitido_em, 'YYYY-MM-DD HH24:MI:SS') as t from pedidos where id = :id";
@@ -87,5 +103,35 @@ describe("sql guard", () => {
 
     expect(paginated.sql).toContain("limit $2 offset $3");
     expect(paginated.values).toEqual(["pago", 51, 50]);
+  });
+
+  it("wraps MySQL SQL with placeholder pagination", () => {
+    const paginated = wrapWithPagination(
+      {
+        sql: "select * from vendas where status = ?",
+        values: ["pago"],
+      },
+      2,
+      50,
+      Number.MAX_SAFE_INTEGER,
+      "mysql",
+    );
+
+    expect(paginated.sql).toContain("limit ? offset ?");
+    expect(paginated.values).toEqual(["pago", 51, 50]);
+  });
+
+  it("does not request rows beyond maxRows", () => {
+    const paginated = wrapWithPagination(
+      {
+        sql: "select * from vendas",
+        values: [],
+      },
+      5,
+      50,
+      200,
+    );
+
+    expect(paginated.values).toEqual([1, 200]);
   });
 });

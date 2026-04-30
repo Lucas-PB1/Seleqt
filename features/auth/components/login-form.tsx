@@ -2,13 +2,16 @@
 
 import { useActionState, useState } from "react";
 
-import Link from "next/link";
 import { signIn } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { KeyRound, LogIn, ShieldCheck } from "lucide-react";
 
 import { getFirebaseClientAuth } from "@/features/auth/client/firebase-app";
 import { loginWithCredentialsAction } from "@/features/auth/server/actions";
+import { Alert, Button, Field, Input } from "@/features/shared/components/ui";
 import type { MutationState } from "@/features/shared/types";
 
 const initialState: MutationState = {
@@ -58,14 +61,27 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="hd-card relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-slate-900/10">
+      <div className="absolute inset-x-0 top-0 h-1.5 bg-[var(--hd-orange)]" />
       <div className="mb-6">
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Admin
+        <Image
+          alt="HostDime"
+          className="hd-logo w-[190px]"
+          height={80}
+          priority
+          src="/brand/hostdime-logo.png"
+          width={390}
+        />
+        <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--hd-orange-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hd-orange-ink)]">
+          <ShieldCheck aria-hidden className="h-3.5 w-3.5" />
+          Admin seguro
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-zinc-950">
-          Entrar em Relatorios SQL
+        <h1 className="mt-4 text-2xl font-semibold text-[var(--hd-ink)]">
+          Entrar no HostDime Reports
         </h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
+          Continue para gerenciar fontes, relatórios e páginas públicas.
+        </p>
       </div>
 
       {googleEnabled ? (
@@ -75,80 +91,63 @@ export function LoginForm({
             void handleGoogleSignIn();
           }}
         >
-          <button
-            className="mb-4 flex h-11 w-full items-center justify-center rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:bg-zinc-100"
+          <Button
+            className="mb-4 w-full"
             disabled={googlePending}
+            icon={LogIn}
             type="submit"
+            variant="secondary"
           >
-            {googlePending
-              ? "Abrindo Google..."
-              : "Entrar com Google via Firebase"}
-          </button>
+            {googlePending ? "Abrindo Google..." : "Entrar com Google"}
+          </Button>
           {googleMessage ? (
-            <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            <Alert className="mb-4" tone="danger">
               {googleMessage}
-            </p>
+            </Alert>
           ) : null}
         </form>
       ) : null}
 
       <form action={formAction} className="space-y-4">
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-800"
-            htmlFor="email"
-          >
-            E-mail
-          </label>
-          <input
-            className="h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+        <Field htmlFor="email" label="E-mail" required>
+          <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
           />
-        </div>
+        </Field>
 
-        <div>
-          <label
-            className="mb-1 block text-sm font-medium text-zinc-800"
-            htmlFor="password"
-          >
-            Senha
-          </label>
-          <input
-            className="h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+        <Field htmlFor="password" label="Senha" required>
+          <Input
             id="password"
             name="password"
             type="password"
             autoComplete="current-password"
             required
           />
-        </div>
+        </Field>
 
-        {state.message ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {state.message}
-          </p>
-        ) : null}
+        {state.message ? <Alert tone="danger">{state.message}</Alert> : null}
 
-        <button
-          className="flex h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
+        <Button
+          className="h-11 w-full shadow-lg shadow-orange-600/15"
           disabled={pending}
+          icon={KeyRound}
           type="submit"
         >
-          {pending ? "Entrando..." : "Entrar com e-mail"}
-        </button>
+          {pending ? "Entrando..." : "Entrar"}
+        </Button>
       </form>
 
       {showRegisterLink ? (
-        <p className="mt-6 text-center text-sm text-zinc-600">
+        <p className="mt-6 text-center text-sm text-[var(--hd-ink-muted)]">
           <Link
-            className="font-medium text-emerald-800 hover:underline"
+            className="font-semibold text-[var(--hd-orange)] hover:underline"
             href="/register"
           >
-            Criar conta (Firebase)
+            Criar conta
           </Link>
         </p>
       ) : null}

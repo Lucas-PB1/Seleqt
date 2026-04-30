@@ -11,6 +11,7 @@ describe("ReportTable", () => {
           columns: [
             {
               name: "cliente",
+              label: "Cliente",
               dbType: "TEXT",
               semantic: "text",
               nullable: false,
@@ -40,8 +41,47 @@ describe("ReportTable", () => {
       />,
     );
 
+    expect(
+      screen.getByRole("columnheader", { name: "Cliente" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Acme")).toBeInTheDocument();
     expect(screen.getByText("Sim")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();
+  });
+
+  it("renders semantic number formatting", () => {
+    render(
+      <ReportTable
+        result={{
+          columns: [
+            {
+              name: "total",
+              label: "Total",
+              dbType: "NUMERIC",
+              semantic: "decimal",
+              nullable: false,
+              format: "currency:BRL",
+            },
+          ],
+          rows: [{ total: 1234.5 }],
+          pageInfo: {
+            page: 1,
+            pageSize: 50,
+            maxRows: 1000,
+            returnedRows: 1,
+            hasMore: false,
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("columnheader", { name: "Total" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (content) => content.replace(/\s/g, " ") === "R$ 1.234,50",
+      ),
+    ).toBeInTheDocument();
   });
 });

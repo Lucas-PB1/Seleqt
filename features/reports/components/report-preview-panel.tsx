@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 
+import { Play } from "lucide-react";
+
 import { ReportTable } from "@/features/public-reports";
 import type { ReportQueryResult } from "@/features/report-runner/types";
+import { Alert, Button, EmptyState } from "@/features/shared/components/ui";
 
 type PreviewState =
   | { status: "idle" }
@@ -46,29 +49,29 @@ export function ReportPreviewPanel({ reportId }: { reportId: string }) {
   }
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
+    <section className="hd-card p-5">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold text-zinc-950">Previa</h2>
-        <button
-          className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:bg-zinc-400"
+        <h2 className="hd-section-title">Prévia</h2>
+        <Button
           disabled={state.status === "loading"}
+          icon={Play}
           onClick={runPreview}
           type="button"
         >
           {state.status === "loading" ? "Executando..." : "Executar"}
-        </button>
+        </Button>
       </div>
 
       <div className="mt-4">
         {state.status === "idle" ? (
-          <p className="text-sm text-zinc-500">
-            Execute para validar SQL, parametros e tipos de colunas.
-          </p>
+          <EmptyState
+            description="Execute para validar SQL, parâmetros e tipos de colunas."
+            icon={Play}
+            title="Prévia ainda não executada"
+          />
         ) : null}
         {state.status === "error" ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {state.message}
-          </p>
+          <Alert tone="danger">{state.message}</Alert>
         ) : null}
         {state.status === "success" ? (
           <ReportTable result={state.result} />

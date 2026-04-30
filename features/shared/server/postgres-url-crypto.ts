@@ -33,3 +33,6 @@ export function decryptPostgresUrlFromStorage(stored: string): string {
     "utf8",
   );
 }
+
+export const encryptConnectionUrlForStorage = encryptPostgresUrlForStorage;
+export const decryptConnectionUrlFromStorage = decryptPostgresUrlFromStorage;

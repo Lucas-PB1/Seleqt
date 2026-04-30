@@ -1,7 +1,9 @@
 import { requireAdminSession } from "@/features/auth/server/authorization";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { buildPostgresSchemaMarkdown } from "@/features/report-runner/lib/schema-markdown";
-import { introspectPostgresSchema } from "@/features/report-runner/server/postgres";
+import {
+  buildSchemaMarkdownForType,
+  introspectDataSourceSchema,
+} from "@/features/report-runner/server/sql-engines";
 import { notFound } from "@/features/shared/lib/app-error";
 import { jsonError } from "@/features/shared/server/json-response";
 
@@ -21,10 +23,10 @@ export async function GET(
       throw notFound("Fonte de dados nao encontrada.");
     }
 
-    const schema = await introspectPostgresSchema(dataSource);
-    const markdown = buildPostgresSchemaMarkdown({
+    const schema = await introspectDataSourceSchema(dataSource);
+    const markdown = buildSchemaMarkdownForType({
+      type: dataSource.type,
       schemaVersion: dataSource.schemaVersion ?? "v1",
-      defaultSchema: "public",
       ...schema,
     });
 
