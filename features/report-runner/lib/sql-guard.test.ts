@@ -32,8 +32,8 @@ describe("sql guard", () => {
       },
     );
 
-    expect(compiled.sql).toContain("$1");
-    expect(compiled.sql).toContain("$2");
+    expect(compiled.sql).toContain("$1::double precision");
+    expect(compiled.sql).toContain("$2::text");
     expect(compiled.values).toEqual([10, "pago"]);
   });
 
@@ -44,6 +44,7 @@ describe("sql guard", () => {
 
     expect(compiled.sql).toContain("'YYYY-MM-DD HH24:MI:SS'");
     expect(compiled.sql).not.toContain("$2");
+    expect(compiled.sql).toContain("$1::double precision");
     expect(compiled.values).toEqual([1]);
   });
 

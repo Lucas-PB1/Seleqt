@@ -36,12 +36,8 @@ function shouldWarnInvalidTimezone(report: Report): boolean {
   );
 }
 
-function parameterDefinitionsText(report: Report): string {
-  if (report.parameterDefinitions.length === 0) {
-    return "[]";
-  }
-
-  return JSON.stringify(report.parameterDefinitions, null, 2);
+function parameterDefinitionsHiddenValue(report: Report): string {
+  return JSON.stringify(report.parameterDefinitions);
 }
 
 function canOpenPublicPage(report: Report): boolean {
@@ -167,7 +163,9 @@ export default async function ReportDetailPage({
           <h3 className={sectionHeaderClass}>Consulta SQL</h3>
           <div className="px-4 py-3 sm:px-5">
             <p className="mb-2 text-xs text-zinc-600">
-              Apenas <strong>SELECT</strong>. Parâmetros nomeados na SQL devem corresponder ao JSON abaixo.
+              Apenas <strong>SELECT</strong>. Use{" "}
+              <code className="rounded bg-zinc-100 px-1 font-mono text-xs">:nome</code> para filtros; no painel
+              Gemini abaixo escolha colunas para gerar SQL e parâmetros automaticamente.
             </p>
             <label className="sr-only" htmlFor="rep-sql">
               SQL
@@ -180,24 +178,10 @@ export default async function ReportDetailPage({
               required
               spellCheck={false}
             />
-          </div>
-
-          <h3 className={sectionHeaderClass}>Parâmetros (JSON)</h3>
-          <div className="px-4 py-3 sm:px-5">
-            <p className="mb-2 text-xs text-zinc-600">
-              Use <code className="rounded bg-zinc-100 px-1 font-mono">[]</code> se a SQL não tiver{" "}
-              <code className="rounded bg-zinc-100 px-1 font-mono">:filtros</code>. Cada parâmetro: nome, tipo, obrigatório
-              e opcionalmente valor por defeito.
-            </p>
-            <label className="sr-only" htmlFor="rep-params">
-              Parâmetros JSON
-            </label>
-            <textarea
-              className={`${textAreaClassName} min-h-24 text-xs`}
-              defaultValue={parameterDefinitionsText(report)}
-              id="rep-params"
+            <input
               name="parameterDefinitions"
-              spellCheck={false}
+              type="hidden"
+              defaultValue={parameterDefinitionsHiddenValue(report)}
             />
           </div>
 
@@ -387,7 +371,7 @@ export default async function ReportDetailPage({
             Gera um rascunho com Gemini a partir do schema da fonte; copie para o campo SQL acima se fizer sentido.
           </p>
           <div className="mt-4">
-            <AiSqlPanel dataSourceId={report.dataSourceId} />
+            <AiSqlPanel dataSourceId={report.dataSourceId} filterAssistant />
           </div>
         </div>
       </div>

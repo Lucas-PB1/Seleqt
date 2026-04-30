@@ -9,7 +9,11 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:seed": "docker compose exec -T postgres psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql",
+    "db:up": "docker compose up -d postgres postgres_ops",
+    "db:down": "docker compose down",
+    "db:restart": "docker compose down && docker compose up -d postgres postgres_ops",
+    "db:populate": "docker compose exec -T postgres psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql && docker compose exec -T postgres_ops psql -U relatorios_owner -d relatorios_ops -v ON_ERROR_STOP=1 < scripts/seed-relatorios-ops.sql",
+    "db:reset": "docker compose down -v && docker compose up -d postgres postgres_ops",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

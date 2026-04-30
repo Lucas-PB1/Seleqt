@@ -1,19 +1,70 @@
 import "server-only";
 
+import {
+  assignUniqueParamNames,
+  parameterDefinitionsFromWireColumns,
+  type SchemaColumnPick,
+  type WireFilterColumnPayload,
+} from "@/features/ai-sql/lib/filter-columns";
 import { logAiSuggestion } from "@/features/ai-sql/server/ai-suggestion-repository";
 import { suggestSqlWithGemini } from "@/features/ai-sql/server/gemini";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
+import type { ReportParameterDefinition } from "@/features/reports/types";
 import { badRequest, notFound } from "@/features/shared/lib/app-error";
+
+function buildWireFiltersPrompt(
+  currentSql: string,
+  definitions: ReportParameterDefinition[],
+  bindings: WireFilterColumnPayload[],
+): string {
+  const paramLines = definitions
+    .map((definition) => {
+      const label = definition.label ? ` — ${definition.label}` : "";
+      return `- :${definition.name} (${definition.type})${label}: filtro opcional; quando NULL ou vazio, nao aplicar.`;
+    })
+    .join("\n");
+
+  const mappingLines = bindings
+    .map(
+      (binding) =>
+        `- :${binding.paramName} -> coluna "${binding.tableSchema}.${binding.tableName}.${binding.columnName}" (PostgreSQL ${binding.dataType}); tipo de parametro ${binding.parameterType}.`,
+    )
+    .join("\n");
+
+  return [
+    "TAREFA: Ajuste APENAS a consulta SQL abaixo para suportar os parametros nomeados listados (PostgreSQL :nome_snake).",
+    "Use OBRIGATORIAMENTE o mapeamento parametro -> coluna abaixo para saber qual coluna filtrar em cada :param.",
+    "Preserve joins, SELECT, GROUP BY, ORDER BY quando possivel; altere sobretudo o WHERE para filtros opcionais.",
+    "Todos os parametros sao opcionais: quando :param for NULL ou texto vazio apos trim, ignore esse filtro.",
+    "Para texto em colunas de texto/nome use ILIKE parcial quando fizer sentido; para datas/timestamps compare com cast adequado.",
+    "Nao invente colunas fora do mapeamento.",
+    "",
+    "Mapeamento parametro -> coluna fisica:",
+    mappingLines,
+    "",
+    "Lista dos parametros:",
+    paramLines,
+    "",
+    "SQL atual (devolva uma unica SELECT completa e valida):",
+    "```sql",
+    currentSql.trim(),
+    "```",
+  ].join("\n");
+}
 
 export async function suggestSqlForDataSource(input: {
   userId: string;
   dataSourceId: string;
   prompt: string;
-}) {
-  if (input.prompt.trim().length < 8) {
-    throw badRequest("Descreva melhor o relatorio desejado.");
-  }
-
+  mode?: "full" | "wire_filters";
+  currentSql?: string;
+  /** Colunas escolhidas no admin (sem paramName — gerado no servidor). */
+  filterColumns?: SchemaColumnPick[];
+}): Promise<{
+  sql: string;
+  assumptions: string[];
+  parameterDefinitions?: ReportParameterDefinition[];
+}> {
   const dataSource = await getDataSourceRepository().get(input.dataSourceId);
 
   if (!dataSource) {
@@ -22,6 +73,49 @@ export async function suggestSqlForDataSource(input: {
 
   if (!dataSource.schemaDoc) {
     throw badRequest("Gere ou informe o schema Markdown antes de usar IA.");
+  }
+
+  if (input.mode === "wire_filters") {
+    const picks = input.filterColumns ?? [];
+
+    if (picks.length === 0) {
+      throw badRequest("Selecione pelo menos uma coluna para filtro.");
+    }
+
+    const sql = input.currentSql?.trim();
+
+    if (!sql) {
+      throw badRequest(
+        "Cole ou escreva a SQL atual no editor antes de encaixar filtros.",
+      );
+    }
+
+    const bindings = assignUniqueParamNames(picks);
+    const definitions = parameterDefinitionsFromWireColumns(bindings);
+    const userPrompt = buildWireFiltersPrompt(sql, definitions, bindings);
+
+    const suggestion = await suggestSqlWithGemini({
+      userPrompt,
+      schemaDoc: dataSource.schemaDoc,
+      dataSourceType: dataSource.type,
+    });
+
+    await logAiSuggestion({
+      userId: input.userId,
+      dataSourceId: input.dataSourceId,
+      userPrompt: `[wire_filters] ${userPrompt.slice(0, 2000)}`,
+      proposedSql: suggestion.sql,
+    });
+
+    return {
+      sql: suggestion.sql,
+      assumptions: suggestion.assumptions,
+      parameterDefinitions: definitions,
+    };
+  }
+
+  if (input.prompt.trim().length < 8) {
+    throw badRequest("Descreva melhor o relatorio desejado.");
   }
 
   const suggestion = await suggestSqlWithGemini({

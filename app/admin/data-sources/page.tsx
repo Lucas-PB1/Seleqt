@@ -37,7 +37,11 @@ export default async function DataSourcesPage() {
             <strong>Salvar</strong>. O servidor valida outra vez ao gravar. URL cifrada com
             AUTH_SECRET. Docker:{" "}
             <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs">
-              pnpm db:seed
+              pnpm db:populate
+            </code>{" "}
+            /{" "}
+            <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs">
+              pnpm db:reset
             </code>
             .
           </p>

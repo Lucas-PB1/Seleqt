@@ -1,4 +1,39 @@
+import type { ParameterType } from "@/features/reports/types";
 import { badRequest } from "@/features/shared/lib/app-error";
+
+/**
+ * Casts explícitos para o Postgres inferir tipos em prepared statements.
+ * Sem isto, contextos como ILIKE / || / COALESCE podem gerar
+ * "could not determine data type of parameter $n".
+ */
+function postgresCastForBind(
+  name: string,
+  value: unknown,
+  parameterTypesByName?: Record<string, ParameterType>,
+): string {
+  const declared = parameterTypesByName?.[name];
+  if (declared === "number") {
+    return "::double precision";
+  }
+  if (declared === "boolean") {
+    return "::boolean";
+  }
+  if (declared === "date") {
+    return "::date";
+  }
+  if (declared === "text") {
+    return "::text";
+  }
+
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return "::double precision";
+  }
+  if (typeof value === "boolean") {
+    return "::boolean";
+  }
+
+  return "::text";
+}
 
 /** Gemini e editores podem inserir aspas tipográficas (U+2018/U+2019); Postgres só aceita ASCII \'. */
 export function normalizeSqlAsciiQuotes(sql: string): string {
@@ -83,6 +118,7 @@ function unmaskSingleQuotedLiterals(sql: string, literals: string[]): string {
 export function compileNamedParameters(
   sql: string,
   valuesByName: Record<string, unknown>,
+  parameterTypesByName?: Record<string, ParameterType>,
 ): CompiledNamedSql {
   const { literals, masked } = maskSingleQuotedLiterals(
     normalizeSqlAsciiQuotes(sql),
@@ -104,7 +140,12 @@ export function compileNamedParameters(
 
       values.push(valuesByName[name]);
       positions.set(name, values.length);
-      return `$${values.length}`;
+      const cast = postgresCastForBind(
+        name,
+        valuesByName[name],
+        parameterTypesByName,
+      );
+      return `$${values.length}${cast}`;
     },
   );
 

@@ -11,6 +11,14 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       dataSourceId?: string;
       prompt?: string;
+      mode?: "full" | "wire_filters";
+      currentSql?: string;
+      filterColumns?: Array<{
+        tableSchema: string;
+        tableName: string;
+        columnName: string;
+        dataType: string;
+      }>;
     };
 
     return jsonOk(
@@ -18,6 +26,9 @@ export async function POST(request: Request) {
         userId: adminSession.user.id,
         dataSourceId: body.dataSourceId ?? "",
         prompt: body.prompt ?? "",
+        mode: body.mode,
+        currentSql: body.currentSql,
+        filterColumns: body.filterColumns,
       }),
     );
   } catch (error) {

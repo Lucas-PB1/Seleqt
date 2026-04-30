@@ -12,7 +12,7 @@ import {
   wrapWithPagination,
 } from "@/features/report-runner/lib/sql-guard";
 import type { ReportQueryResult } from "@/features/report-runner/types";
-import type { Report } from "@/features/reports/types";
+import type { ParameterType, Report } from "@/features/reports/types";
 import { badRequest } from "@/features/shared/lib/app-error";
 
 function throwMappedPgQueryError(error: unknown): never {
@@ -188,7 +188,14 @@ export async function executePostgresReport(input: {
     input.report.parameterDefinitions,
     input.parameters,
   );
-  const compiled = compileNamedParameters(guardedSql, parameterValues);
+  const parameterTypesByName = Object.fromEntries(
+    input.report.parameterDefinitions.map((d) => [d.name, d.type]),
+  ) as Record<string, ParameterType>;
+  const compiled = compileNamedParameters(
+    guardedSql,
+    parameterValues,
+    parameterTypesByName,
+  );
   const paginated = wrapWithPagination(compiled, page, pageSize);
   const pool = getPool(input.dataSource);
   const client = await pool.connect();

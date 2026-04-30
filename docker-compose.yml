@@ -18,5 +18,25 @@ services:
       timeout: 5s
       retries: 10
 
+  postgres_ops:
+    image: postgres:16-alpine
+    container_name: relatorios-postgres-ops
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: relatorios_ops
+      POSTGRES_USER: relatorios_owner
+      POSTGRES_PASSWORD: owner_pass
+    ports:
+      - "54330:5432"
+    volumes:
+      - relatorios-postgres-ops-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-ops:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relatorios_owner -d relatorios_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   relatorios-postgres-data:
+  relatorios-postgres-ops-data:
