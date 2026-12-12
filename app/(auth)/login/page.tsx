@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { BarChart3, Database, ShieldCheck } from "lucide-react";
@@ -38,16 +37,9 @@ export default async function LoginPage({
             <div className="absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-black/25 to-transparent" />
 
             <div className="relative">
-              <Image
-                alt="HostDime"
-                className="hd-logo w-[190px] brightness-0 invert"
-                height={80}
-                priority
-                src="/brand/hostdime-logo.png"
-                width={390}
-              />
+              <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
               <p className="mt-16 text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
-                HostDime Reports
+                Relatórios SQL
               </p>
               <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-tight">
                 Acesso seguro ao cockpit de relatórios.

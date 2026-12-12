@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { SignOutButton, requireAdminPage } from "@/features/auth";
@@ -21,14 +20,7 @@ export default async function AdminLayout({
               className="inline-flex shrink-0 items-center rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2"
               href="/admin"
             >
-              <Image
-                alt="HostDime"
-                className="h-10 w-auto"
-                height={80}
-                priority
-                src="/brand/hostdime-logo.png"
-                width={390}
-              />
+              <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
             </Link>
             <div className="min-w-0 border-l border-[var(--hd-border)] pl-4">
               <p className="text-sm font-semibold text-[var(--hd-ink)]">

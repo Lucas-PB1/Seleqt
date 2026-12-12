@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -87,14 +86,7 @@ export function RegisterForm() {
   return (
     <div className="hd-card w-full max-w-md p-6">
       <div className="mb-6">
-        <Image
-          alt="HostDime"
-          className="h-10 w-auto"
-          height={80}
-          priority
-          src="/brand/hostdime-logo.png"
-          width={390}
-        />
+        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Admin
         </p>

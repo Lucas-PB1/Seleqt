@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
@@ -64,20 +63,13 @@ export function LoginForm({
     <div className="hd-card relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-slate-900/10">
       <div className="absolute inset-x-0 top-0 h-1.5 bg-[var(--hd-orange)]" />
       <div className="mb-6">
-        <Image
-          alt="HostDime"
-          className="hd-logo w-[190px]"
-          height={80}
-          priority
-          src="/brand/hostdime-logo.png"
-          width={390}
-        />
+        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
         <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--hd-orange-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hd-orange-ink)]">
           <ShieldCheck aria-hidden className="h-3.5 w-3.5" />
           Admin seguro
         </p>
         <h1 className="mt-4 text-2xl font-semibold text-[var(--hd-ink)]">
-          Entrar no HostDime Reports
+          Entrar no Relatórios SQL
         </h1>
         <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
           Continue para gerenciar fontes, relatórios e páginas públicas.

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -43,20 +42,13 @@ export default function Home() {
       <section className="relative mx-auto grid min-h-screen max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[1.02fr_0.98fr]">
         <div>
           <MotionReveal>
-            <Image
-              alt="HostDime"
-              className="hd-logo w-[210px] sm:w-[240px]"
-              height={80}
-              priority
-              src="/brand/hostdime-logo.png"
-              width={390}
-            />
+            <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
           </MotionReveal>
 
           <MotionReveal delay={0.08}>
             <p className="mt-10 inline-flex items-center gap-2 rounded-full border border-[var(--hd-border)] bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)] shadow-sm">
               <Sparkles aria-hidden className="h-3.5 w-3.5" />
-              HostDime Reports
+              Relatórios SQL
             </p>
           </MotionReveal>
 
@@ -69,8 +61,7 @@ export default function Home() {
           <MotionReveal delay={0.2}>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--hd-ink-muted)]">
               Conecte fontes Postgres e MySQL, valide consultas e publique
-              páginas responsivas com uma experiência digna da infraestrutura
-              HostDime.
+              páginas responsivas com uma experiência profissional e segura.
             </p>
           </MotionReveal>
 

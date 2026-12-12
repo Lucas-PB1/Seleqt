@@ -97,7 +97,7 @@ export default async function AdminPage() {
                 Admin
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Painel HostDime Reports
+                Painel Relatórios SQL
               </h1>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/65">
                 Visão operacional das fontes conectadas, relatórios publicados e

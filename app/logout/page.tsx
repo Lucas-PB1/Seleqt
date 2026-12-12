@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 import { LogOut } from "lucide-react";
 
@@ -17,14 +16,7 @@ export default function LogoutPage() {
   return (
     <main className="hd-shell flex min-h-screen items-center justify-center px-4 py-12">
       <div className="hd-card w-full max-w-md p-6">
-        <Image
-          alt="HostDime"
-          className="h-10 w-auto"
-          height={80}
-          priority
-          src="/brand/hostdime-logo.png"
-          width={390}
-        />
+        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Sessão
         </p>
