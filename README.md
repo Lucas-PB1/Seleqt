@@ -1,4 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Relatórios SQL
+
+Sistema seguro de **publicação de relatórios a partir de consultas SQL**. Você conecta fontes
+Postgres e MySQL, valida as consultas e publica páginas responsivas de relatório, com login e painel
+administrativo.
+
+## O que faz
+
+- **Fontes de dados:** cadastro de conexões Postgres e MySQL (somente leitura).
+- **Relatórios:** escreva a consulta SQL, valide e publique em uma página própria (`/r/<slug>`).
+- **Assistente de IA:** apoio para montar a consulta e os filtros.
+- **Painel admin:** gerencia fontes, relatórios e usuários.
+
+## Tecnologia
+
+Next.js, React, Tailwind CSS, NextAuth com Firebase Auth, Postgres e MySQL, Docker (bases de teste) e
+Vitest.
+
+## Como rodar
+
+Requer Node.js, [pnpm](https://pnpm.io/) e Docker.
+
+```bash
+pnpm install
+pnpm db:up           # sobe as bases Postgres de teste
+pnpm db:populate     # carrega os dados de exemplo
+pnpm dev             # http://localhost:3000
+```
 
 ## Documentação de planejamento
 
@@ -61,38 +88,3 @@ Parar:
 ```bash
 docker compose down
 ```
-
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
