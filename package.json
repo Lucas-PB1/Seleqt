@@ -19,6 +19,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "@types/mssql": "^12.3.2",
     "@types/pg": "^8.20.0",
     "firebase": "^12.12.1",

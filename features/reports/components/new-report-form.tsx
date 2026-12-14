@@ -3,7 +3,7 @@
 import type { FormEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 
-import { Bot, CheckCircle2, Play, Plus } from "lucide-react";
+import { Bot, CheckCircle2, Play, Plus, Sparkles } from "lucide-react";
 
 import { ReportTable } from "@/features/public-reports";
 import type { ReportQueryResult } from "@/features/report-runner/types";
@@ -115,6 +115,49 @@ export function NewReportForm({
       setAiLoading(false);
     }
   }, [dataSourceId, prompt]);
+
+  const handleFixWithAi = useCallback(async () => {
+    if (!previewError || !dataSourceId) {
+      return;
+    }
+
+    setAiError(null);
+    setAiLoading(true);
+
+    try {
+      const response = await fetch("/api/admin/ai/sql", {
+        body: JSON.stringify({
+          currentSql: sql,
+          dataSourceId,
+          errorMessage: previewError,
+          mode: "fix",
+        }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+      const data = (await response.json()) as
+        | { assumptions?: string[]; sql?: string }
+        | { error?: { message?: string } };
+
+      if (!response.ok || !("sql" in data) || !data.sql) {
+        setAiError(
+          "error" in data && data.error?.message
+            ? data.error.message
+            : "Não foi possível corrigir a SQL.",
+        );
+
+        return;
+      }
+
+      setSql(data.sql);
+      setAssumptions(Array.isArray(data.assumptions) ? data.assumptions : []);
+      setPreviewError(null);
+    } catch {
+      setAiError("Erro de rede ao contactar o servidor.");
+    } finally {
+      setAiLoading(false);
+    }
+  }, [dataSourceId, previewError, sql]);
 
   const handleTestQuery = useCallback(async () => {
     if (!canTestQuery) {
@@ -357,7 +400,26 @@ export function NewReportForm({
               </span>
             )}
           </div>
-          {previewError ? <Alert tone="danger">{previewError}</Alert> : null}
+          {previewError ? (
+            <Alert tone="danger">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>{previewError}</span>
+                <Button
+                  disabled={aiLoading}
+                  icon={Sparkles}
+                  onClick={() => void handleFixWithAi()}
+                  size="sm"
+                  type="button"
+                  variant="danger"
+                >
+                  {aiLoading ? "Corrigindo…" : "Corrigir com IA"}
+                </Button>
+              </div>
+            </Alert>
+          ) : null}
+          {aiError && mode === "manual" ? (
+            <Alert tone="warning">{aiError}</Alert>
+          ) : null}
           {queryTestOk && previewResult ? (
             <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white">
               <ReportTable result={previewResult} />

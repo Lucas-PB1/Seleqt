@@ -11,7 +11,8 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       dataSourceId?: string;
       prompt?: string;
-      mode?: "full" | "wire_filters";
+      mode?: "full" | "wire_filters" | "fix";
+      errorMessage?: string;
       currentSql?: string;
       filterColumns?: Array<{
         tableSchema: string;
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
         prompt: body.prompt ?? "",
         mode: body.mode,
         currentSql: body.currentSql,
+        errorMessage: body.errorMessage,
         filterColumns: body.filterColumns,
       }),
     );

@@ -63,12 +63,35 @@ function buildWireFiltersPrompt(
   ].join("\n");
 }
 
+function buildFixPrompt(
+  currentSql: string,
+  errorMessage: string,
+  dialectLabel: string,
+): string {
+  return [
+    `TAREFA: Corrija a consulta ${dialectLabel} abaixo, que falhou ao executar.`,
+    "Mantenha a intencao original (mesmas colunas e filtros); altere o minimo necessario.",
+    "Use somente tabelas e colunas que existam no schema. Preserve os parametros :nome existentes.",
+    "Explique a causa do erro em uma frase nas assumptions.",
+    "",
+    "Erro retornado pelo banco:",
+    errorMessage.slice(0, 1500),
+    "",
+    "SQL com erro (devolva uma unica SELECT completa e valida):",
+    "```sql",
+    currentSql.trim(),
+    "```",
+  ].join("\n");
+}
+
 export async function suggestSqlForDataSource(input: {
   userId: string;
   dataSourceId: string;
   prompt: string;
-  mode?: "full" | "wire_filters";
+  mode?: "full" | "wire_filters" | "fix";
   currentSql?: string;
+  /** Mensagem de erro da execução, usada no modo `fix`. */
+  errorMessage?: string;
   /** Colunas escolhidas no admin (sem paramName — gerado no servidor). */
   filterColumns?: SchemaColumnPick[];
 }): Promise<{
@@ -84,6 +107,33 @@ export async function suggestSqlForDataSource(input: {
 
   if (!dataSource.schemaDoc) {
     throw badRequest("Gere ou informe o schema Markdown antes de usar IA.");
+  }
+
+  if (input.mode === "fix") {
+    const sql = input.currentSql?.trim();
+
+    if (!sql || !input.errorMessage?.trim()) {
+      throw badRequest("Informe a SQL e o erro para a correcao.");
+    }
+
+    const suggestion = await suggestSqlWithGemini({
+      userPrompt: buildFixPrompt(
+        sql,
+        input.errorMessage,
+        ENGINES[dataSource.type].aiDialect,
+      ),
+      schemaDoc: dataSource.schemaDoc,
+      dataSourceType: dataSource.type,
+    });
+
+    await logAiSuggestion({
+      userId: input.userId,
+      dataSourceId: input.dataSourceId,
+      userPrompt: `[fix] ${input.errorMessage.slice(0, 500)}`,
+      proposedSql: suggestion.sql,
+    });
+
+    return { sql: suggestion.sql, assumptions: suggestion.assumptions };
   }
 
   if (input.mode === "wire_filters") {

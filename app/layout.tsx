@@ -1,8 +1,11 @@
-import { siteMetadata } from "@/lib/site-metadata";
+import "@fontsource-variable/inter";
+
+import { siteMetadata, siteViewport } from "@/lib/site-metadata";
 
 import "./globals.css";
 
 export const metadata = siteMetadata;
+export const viewport = siteViewport;
 
 export default function RootLayout({
   children,
