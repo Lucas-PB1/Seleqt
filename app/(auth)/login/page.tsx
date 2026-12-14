@@ -4,6 +4,7 @@ import { BarChart3, Database, ShieldCheck } from "lucide-react";
 
 import { auth } from "@/auth";
 import { LoginForm } from "@/features/auth";
+import { Logo } from "@/features/shared/components/logo";
 import {
   MotionItem,
   MotionReveal,
@@ -37,9 +38,9 @@ export default async function LoginPage({
             <div className="absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-black/25 to-transparent" />
 
             <div className="relative">
-              <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+              <Logo tone="dark" />
               <p className="mt-16 text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
-                Relatórios SQL
+                Painel administrativo
               </p>
               <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-tight">
                 Acesso seguro ao cockpit de relatórios.

@@ -16,7 +16,11 @@ export function isEmailAllowedAsAdmin(email: string | null | undefined) {
   const allowlist = getAdminEmailAllowlist();
 
   if (allowlist.length === 0) {
-    return true;
+    /**
+     * Lista vazia só libera geral fora de produção. Em produção com cadastro
+     * aberto isso transformava qualquer pessoa em admin (e dava acesso a SQL).
+     */
+    return process.env.NODE_ENV !== "production";
   }
 
   return allowlist.includes(email.toLowerCase());

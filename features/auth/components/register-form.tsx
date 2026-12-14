@@ -12,6 +12,7 @@ import {
   getFirebaseClientAuth,
   isFirebaseGoogleClientConfigured,
 } from "@/features/auth/client/firebase-app";
+import { Logo } from "@/features/shared/components/logo";
 import { Alert, Button, Field, Input } from "@/features/shared/components/ui";
 
 export function RegisterForm() {
@@ -86,7 +87,9 @@ export function RegisterForm() {
   return (
     <div className="hd-card w-full max-w-md p-6">
       <div className="mb-6">
-        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+        <div>
+          <Logo />
+        </div>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Admin
         </p>

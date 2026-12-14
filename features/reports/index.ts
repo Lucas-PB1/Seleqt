@@ -5,6 +5,7 @@ export { ReportPreviewPanel } from "@/features/reports/components/report-preview
 export {
   createReportAction,
   deleteReportAction,
+  duplicateReportAction,
   updateReportAction,
 } from "@/features/reports/server/actions";
 export {

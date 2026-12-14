@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import "server-only";
 
 import type { Report, ReportInput } from "@/features/reports/types";
@@ -12,6 +13,13 @@ function omitUndefinedValues<T extends Record<string, unknown>>(object: T): T {
     Object.entries(object).filter(([, value]) => value !== undefined),
   ) as T;
 }
+
+const CLEARABLE_FIELDS = [
+  "description",
+  "publicSlug",
+  "defaultTimezone",
+  "columnPresentation",
+] as const;
 
 export type ReportRepository = {
   list(): Promise<Report[]>;
@@ -206,14 +214,23 @@ class FirestoreReportRepository implements ReportRepository {
       ...input,
       updatedAt: nowIso(),
     });
+    /** Com `merge`, omitir a chave mantém o valor antigo; campos limpos precisam ser apagados. */
+    const cleared = Object.fromEntries(
+      CLEARABLE_FIELDS.filter((key) => input[key] === undefined).map((key) => [
+        key,
+        FieldValue.delete(),
+      ]),
+    );
 
-    await this.firestore.collection("reports").doc(id).set(data, {
-      merge: true,
-    });
+    await this.firestore
+      .collection("reports")
+      .doc(id)
+      .set({ ...data, ...cleared }, { merge: true });
 
     return normalizeReport(id, {
       ...existing,
       ...data,
+      ...Object.fromEntries(CLEARABLE_FIELDS.map((key) => [key, input[key]])),
     });
   }
 

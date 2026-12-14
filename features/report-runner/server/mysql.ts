@@ -1,9 +1,9 @@
 import {
-  createPool,
   type FieldPacket,
   type Pool,
   type PoolOptions,
   type RowDataPacket,
+  createPool,
 } from "mysql2/promise";
 import "server-only";
 
@@ -88,7 +88,8 @@ function getPool(dataSource: DataSource) {
 
 function columnsFromFields(fields: FieldPacket[]) {
   return fields.map((field) => {
-    const dbType = field.typeName ?? mysqlTypeName(field.columnType ?? field.type);
+    const dbType =
+      field.typeName ?? mysqlTypeName(field.columnType ?? field.type);
 
     return {
       dbType,
@@ -191,6 +192,22 @@ export async function introspectMysqlSchema(dataSource: DataSource) {
   return introspectMysqlSchemaWithPool(pool);
 }
 
+/** MySQL 5.7.8+ (ms) e MariaDB (s) usam variáveis diferentes; falha de suporte não deve derrubar o relatório. */
+async function applyMysqlTimeout(
+  client: { query: (sql: string) => Promise<unknown> },
+  timeoutMs: number,
+) {
+  const ms = Math.max(1, Math.floor(timeoutMs));
+
+  try {
+    await client.query(`SET SESSION MAX_EXECUTION_TIME = ${ms}`);
+  } catch {
+    await client
+      .query(`SET SESSION max_statement_time = ${Math.max(1, ms / 1000)}`)
+      .catch(() => undefined);
+  }
+}
+
 export async function executeMysqlReport(input: {
   report: Report;
   dataSource: DataSource;
@@ -198,6 +215,7 @@ export async function executeMysqlReport(input: {
   page: number;
   pageSize: number;
   maxRows?: number;
+  statementTimeoutMs?: number;
 }): Promise<ReportQueryResult> {
   const page = Math.max(1, input.page);
   const pageSize = Math.min(Math.max(input.pageSize, 1), 200);
@@ -216,11 +234,18 @@ export async function executeMysqlReport(input: {
     parameterTypesByName,
     "mysql",
   );
-  const paginated = wrapWithPagination(compiled, page, pageSize, maxRows, "mysql");
+  const paginated = wrapWithPagination(
+    compiled,
+    page,
+    pageSize,
+    maxRows,
+    "mysql",
+  );
   const pool = getPool(input.dataSource);
   const client = await pool.getConnection();
 
   try {
+    await applyMysqlTimeout(client, input.statementTimeoutMs ?? 5_000);
     await client.query("START TRANSACTION READ ONLY");
 
     const sanitizedValues = paginated.values.map((value) =>

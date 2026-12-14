@@ -2,11 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, Download, RotateCcw } from "lucide-react";
 
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { ReportParameterDefinition } from "@/features/reports/types";
-import { Alert, Button, LoadingState } from "@/features/shared/components/ui";
+import {
+  Alert,
+  Button,
+  LinkButton,
+  LoadingState,
+} from "@/features/shared/components/ui";
+import { CopyLinkButton } from "@/features/shared/components/ui/copy-link-button";
 
 import { PublicReportFilters } from "./public-report-filters";
 import { ReportTable } from "./report-table";
@@ -40,6 +46,24 @@ function buildApiUrl(
     }
   }
   return `/api/public/reports/${slug}?${params.toString()}`;
+}
+
+function buildExportUrl(
+  slug: string,
+  token: string | undefined,
+  parameterQuery: Record<string, string | undefined>,
+) {
+  const params = new URLSearchParams();
+  if (token) {
+    params.set("t", token);
+  }
+  for (const [key, value] of Object.entries(parameterQuery)) {
+    if (value != null && value !== "") {
+      params.set(key, value);
+    }
+  }
+  const query = params.toString();
+  return `/api/public/reports/${slug}/export${query ? `?${query}` : ""}`;
 }
 
 export function PublicReportInfinite({
@@ -160,18 +184,32 @@ export function PublicReportInfinite({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
-          Relatório público
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--hd-ink)]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
-            {description}
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+            Relatório público
           </p>
-        ) : null}
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--hd-ink)]">
+            {title}
+          </h1>
+          {description ? (
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyLinkButton />
+          <LinkButton
+            download
+            href={buildExportUrl(slug, token, parameterQuery)}
+            icon={Download}
+            size="sm"
+            variant="secondary"
+          >
+            Exportar CSV
+          </LinkButton>
+        </div>
       </div>
 
       <PublicReportFilters

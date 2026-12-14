@@ -11,7 +11,7 @@ describe("Home", () => {
       screen.getByRole("heading", {
         level: 1,
       }),
-    ).toHaveTextContent("Relatórios SQL com presença");
+    ).toHaveTextContent("Transforme consultas SQL em relatórios");
   });
 
   it("links to the admin and login routes", () => {

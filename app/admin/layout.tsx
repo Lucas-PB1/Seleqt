@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SignOutButton, requireAdminPage } from "@/features/auth";
+import { Logo } from "@/features/shared/components/logo";
 
 import { AdminNav } from "./admin-nav";
 
@@ -20,7 +21,7 @@ export default async function AdminLayout({
               className="inline-flex shrink-0 items-center rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2"
               href="/admin"
             >
-              <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+              <Logo />
             </Link>
             <div className="min-w-0 border-l border-[var(--hd-border)] pl-4">
               <p className="text-sm font-semibold text-[var(--hd-ink)]">

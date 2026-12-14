@@ -6,6 +6,7 @@ import {
   parsePaginationParams,
 } from "@/features/public-reports/lib/pagination";
 import { executePublishedReportBySlug } from "@/features/public-reports/server/public-report-service";
+import { getReportRepository } from "@/features/reports/server/report-repository";
 import { Alert } from "@/features/shared/components/ui";
 import { pickAppErrorPayload } from "@/features/shared/lib/app-error";
 
@@ -42,9 +43,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const report = await getReportRepository()
+    .getBySlug(slug)
+    .catch(() => null);
+  const isPublic =
+    report?.status === "published" && report.publicEnabled === true;
 
   return {
-    title: `Relatorio ${slug}`,
+    title: isPublic ? report.name : "Relatório",
+    description: isPublic ? report.description : undefined,
     robots: {
       index: false,
       follow: false,

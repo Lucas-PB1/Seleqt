@@ -1,7 +1,7 @@
-
 import { LogOut } from "lucide-react";
 
 import { signOut } from "@/auth";
+import { Logo } from "@/features/shared/components/logo";
 import { Button } from "@/features/shared/components/ui";
 
 async function logoutAction() {
@@ -16,7 +16,9 @@ export default function LogoutPage() {
   return (
     <main className="hd-shell flex min-h-screen items-center justify-center px-4 py-12">
       <div className="hd-card w-full max-w-md p-6">
-        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+        <div>
+          <Logo />
+        </div>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
           Sessão
         </p>

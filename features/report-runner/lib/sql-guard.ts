@@ -47,12 +47,62 @@ export function normalizeSqlAsciiQuotes(sql: string): string {
 const FORBIDDEN_SQL =
   /\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy|call|do|execute|merge|vacuum|analyze|outfile|dumpfile|load_file)\b/i;
 
-function stripCommentsAndStrings(sql: string) {
-  return sql
-    .replace(/--.*$/gm, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/'(?:''|[^'])*'/g, "''")
-    .replace(/"(?:[^"]|"")*"/g, '""');
+/**
+ * Remove comentários e esvazia literais/identificadores entre aspas num único
+ * passe, respeitando quem "abriu" primeiro. Encadear regexes permitia esconder
+ * um `;` ou um comando proibido atrás de `'--'` (o `--` dentro da string era
+ * tratado como comentário e engolia o resto da consulta).
+ */
+export function stripCommentsAndStrings(sql: string) {
+  let output = "";
+  let index = 0;
+
+  while (index < sql.length) {
+    const char = sql[index];
+    const next = sql[index + 1];
+
+    if (char === "-" && next === "-") {
+      while (index < sql.length && sql[index] !== "\n") {
+        index += 1;
+      }
+      continue;
+    }
+
+    if (char === "/" && next === "*") {
+      const end = sql.indexOf("*/", index + 2);
+      index = end === -1 ? sql.length : end + 2;
+      output += " ";
+      continue;
+    }
+
+    if (char === "'" || char === '"' || char === "`") {
+      let cursor = index + 1;
+
+      while (cursor < sql.length) {
+        if (sql[cursor] === "\\" && char === "'") {
+          cursor += 2;
+          continue;
+        }
+        if (sql[cursor] === char) {
+          if (sql[cursor + 1] === char) {
+            cursor += 2;
+            continue;
+          }
+          break;
+        }
+        cursor += 1;
+      }
+
+      output += char + char;
+      index = cursor + 1;
+      continue;
+    }
+
+    output += char;
+    index += 1;
+  }
+
+  return output;
 }
 
 export function assertReadOnlySelectSql(sql: string) {

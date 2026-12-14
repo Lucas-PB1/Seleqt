@@ -10,6 +10,7 @@ import { KeyRound, LogIn, ShieldCheck } from "lucide-react";
 
 import { getFirebaseClientAuth } from "@/features/auth/client/firebase-app";
 import { loginWithCredentialsAction } from "@/features/auth/server/actions";
+import { Logo } from "@/features/shared/components/logo";
 import { Alert, Button, Field, Input } from "@/features/shared/components/ui";
 import type { MutationState } from "@/features/shared/types";
 
@@ -63,7 +64,9 @@ export function LoginForm({
     <div className="hd-card relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-slate-900/10">
       <div className="absolute inset-x-0 top-0 h-1.5 bg-[var(--hd-orange)]" />
       <div className="mb-6">
-        <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+        <div>
+          <Logo />
+        </div>
         <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--hd-orange-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hd-orange-ink)]">
           <ShieldCheck aria-hidden className="h-3.5 w-3.5" />
           Admin seguro

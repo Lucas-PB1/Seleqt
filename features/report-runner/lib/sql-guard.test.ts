@@ -23,6 +23,31 @@ describe("sql guard", () => {
     );
   });
 
+  it("does not let a quoted `--` hide a second statement", () => {
+    expect(() =>
+      assertReadOnlySelectSql("select '--', 1; drop table clientes"),
+    ).toThrow(/Apenas uma/);
+    expect(() =>
+      assertReadOnlySelectSql(
+        "select '--' as a, 1 as b /* x */ ; delete from t",
+      ),
+    ).toThrow(/Apenas uma/);
+  });
+
+  it("ignores forbidden words inside strings, quotes and comments", () => {
+    expect(() =>
+      assertReadOnlySelectSql(
+        "select 'drop; delete' as a, \"update\" from t -- insert here",
+      ),
+    ).not.toThrow();
+  });
+
+  it("still blocks forbidden commands in real code", () => {
+    expect(() =>
+      assertReadOnlySelectSql("with x as (select 1) delete from t"),
+    ).toThrow(/nao permitido/);
+  });
+
   it("compiles named parameters to positional binds", () => {
     const compiled = compileNamedParameters(
       "select * from vendas where cliente_id = :clienteId and status = :status or status = :status",

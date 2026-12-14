@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { Logo } from "@/features/shared/components/logo";
 import {
   MotionFloat,
   MotionItem,
@@ -42,26 +43,28 @@ export default function Home() {
       <section className="relative mx-auto grid min-h-screen max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[1.02fr_0.98fr]">
         <div>
           <MotionReveal>
-            <span className="inline-block text-xl font-bold tracking-tight text-[var(--hd-ink)]">Relatórios SQL</span>
+            <Logo />
           </MotionReveal>
 
           <MotionReveal delay={0.08}>
             <p className="mt-10 inline-flex items-center gap-2 rounded-full border border-[var(--hd-border)] bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)] shadow-sm">
               <Sparkles aria-hidden className="h-3.5 w-3.5" />
-              Relatórios SQL
+              Do SQL à página pública
             </p>
           </MotionReveal>
 
           <MotionReveal delay={0.14}>
             <h1 className="mt-5 max-w-4xl text-5xl font-semibold leading-[1.04] tracking-tight text-[var(--hd-ink)] sm:text-6xl">
-              Relatórios SQL com presença de produto, revisão e segurança.
+              Transforme consultas SQL em relatórios que qualquer pessoa
+              consegue abrir.
             </h1>
           </MotionReveal>
 
           <MotionReveal delay={0.2}>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--hd-ink-muted)]">
-              Conecte fontes Postgres e MySQL, valide consultas e publique
-              páginas responsivas com uma experiência profissional e segura.
+              Conecte fontes Postgres e MySQL somente leitura, valide a
+              consulta, publique uma página com filtros e exporte para CSV — com
+              o acesso protegido por token quando precisar.
             </p>
           </MotionReveal>
 
@@ -112,14 +115,14 @@ export default function Home() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
-                    Operations cockpit
+                    Como funciona
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold">
-                    Publicação controlada
+                    Do banco à página
                   </h2>
                 </div>
                 <span className="rounded-full bg-[var(--hd-orange)] px-3 py-1 text-xs font-semibold">
-                  Live
+                  3 passos
                 </span>
               </div>
 
@@ -138,7 +141,7 @@ export default function Home() {
                   {
                     icon: BarChart3,
                     label: "Entrega pública",
-                    value: "Tabelas fluidas",
+                    value: "Filtros, busca e CSV",
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -161,25 +164,17 @@ export default function Home() {
                 })}
               </div>
 
-              <div className="mt-8 rounded-[var(--radius-surface)] bg-white p-4 text-[var(--hd-ink)]">
-                <div className="flex items-end justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--hd-ink-muted)]">
-                      Query health
-                    </p>
-                    <p className="mt-1 text-3xl font-semibold">99.9%</p>
-                  </div>
-                  <div className="flex h-16 items-end gap-1.5">
-                    {[42, 56, 35, 62, 75, 66, 88].map((height, index) => (
-                      <span
-                        className="w-3 rounded-t bg-[var(--hd-orange)]"
-                        key={`${height}-${index}`}
-                        style={{ height }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <pre className="mt-8 overflow-x-auto rounded-[var(--radius-surface)] bg-black/30 p-4 text-xs leading-6 text-white/80">
+                <code>
+                  <span className="text-[var(--hd-orange)]">select</span>{" "}
+                  cliente, sum(valor){"\n"}
+                  <span className="text-[var(--hd-orange)]">from</span> vendas
+                  {"\n"}
+                  <span className="text-[var(--hd-orange)]">where</span> data
+                  &gt;= :inicio{"\n"}
+                  <span className="text-[var(--hd-orange)]">group by</span> 1
+                </code>
+              </pre>
             </div>
           </div>
         </MotionFloat>

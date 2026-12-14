@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ReportTable } from "./report-table";
+import { ReportTable, formatDate } from "./report-table";
 
 describe("ReportTable", () => {
   it("renders formatted rows and null placeholders", () => {
@@ -83,5 +83,11 @@ describe("ReportTable", () => {
         (content) => content.replace(/\s/g, " ") === "R$ 1.234,50",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("formatDate", () => {
+  it("keeps the calendar day regardless of the viewer timezone", () => {
+    expect(formatDate("2024-01-15T00:00:00.000Z", "short")).toBe("15/01/2024");
   });
 });

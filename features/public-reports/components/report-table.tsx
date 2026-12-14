@@ -1,5 +1,12 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { ReportColumn } from "@/features/report-runner/types";
+import { SearchInput } from "@/features/shared/components/ui";
 import { cn } from "@/features/shared/lib/class-names";
 
 function titleizeColumn(name: string) {
@@ -10,7 +17,12 @@ function titleizeColumn(name: string) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function formatDate(value: unknown, dateStyle: "short" | "medium") {
+/**
+ * Coluna `date` é um dia de calendário: o servidor serializa como meia-noite
+ * UTC, então formatar no fuso do navegador (ex.: BRT, UTC-3) mostrava o dia
+ * anterior. Por isso a formatação é feita em UTC.
+ */
+export function formatDate(value: unknown, dateStyle: "short" | "medium") {
   const date = value instanceof Date ? value : new Date(String(value));
   if (Number.isNaN(date.getTime())) {
     return String(value);
@@ -18,6 +30,7 @@ function formatDate(value: unknown, dateStyle: "short" | "medium") {
 
   return new Intl.DateTimeFormat("pt-BR", {
     dateStyle,
+    timeZone: "UTC",
   }).format(date);
 }
 
@@ -106,39 +119,174 @@ function cellAlign(column: ReportColumn) {
   return "text-left";
 }
 
-export function ReportTable({ result }: { result: ReportQueryResult }) {
+type SortState = { column: string; direction: "asc" | "desc" } | null;
+
+function compareValues(a: unknown, b: unknown, column: ReportColumn) {
+  if (a == null && b == null) {
+    return 0;
+  }
+  if (a == null) {
+    return 1;
+  }
+  if (b == null) {
+    return -1;
+  }
+
+  if (column.semantic === "integer" || column.semantic === "decimal") {
+    return Number(a) - Number(b);
+  }
+  if (column.semantic === "date" || column.semantic === "datetime") {
+    return new Date(String(a)).getTime() - new Date(String(b)).getTime();
+  }
+
+  return String(a).localeCompare(String(b), "pt-BR", {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
+export function ReportTable({
+  result,
+  searchable = true,
+}: {
+  result: ReportQueryResult;
+  searchable?: boolean;
+}) {
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortState>(null);
+
+  const visibleRows = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase("pt-BR");
+    let rows = result.rows;
+
+    if (term) {
+      rows = rows.filter((row) =>
+        result.columns.some((column) =>
+          formatValue(row[column.name], column)
+            .toLocaleLowerCase("pt-BR")
+            .includes(term),
+        ),
+      );
+    }
+
+    if (sort) {
+      const column = result.columns.find((item) => item.name === sort.column);
+      if (column) {
+        const factor = sort.direction === "asc" ? 1 : -1;
+        rows = [...rows].sort((left, right) => {
+          const aNull = left[column.name] == null;
+          const bNull = right[column.name] == null;
+          /** Nulos ficam sempre no fim, qualquer que seja a direção. */
+          if (aNull || bNull) {
+            return compareValues(left[column.name], right[column.name], column);
+          }
+          return (
+            factor *
+            compareValues(left[column.name], right[column.name], column)
+          );
+        });
+      }
+    }
+
+    return rows;
+  }, [result.rows, result.columns, search, sort]);
+
+  function toggleSort(name: string) {
+    setSort((current) => {
+      if (current?.column !== name) {
+        return { column: name, direction: "asc" };
+      }
+      return current.direction === "asc"
+        ? { column: name, direction: "desc" }
+        : null;
+    });
+  }
+
+  const filtering = search.trim() !== "";
+
   return (
     <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white">
+      {searchable && result.rows.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-3">
+          <div className="w-full sm:max-w-xs">
+            <SearchInput
+              aria-label="Buscar nas linhas carregadas"
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar nas linhas carregadas"
+              value={search}
+            />
+          </div>
+          {filtering ? (
+            <p
+              className="text-xs text-[var(--hd-ink-muted)]"
+              aria-live="polite"
+            >
+              {visibleRows.length} de {result.rows.length} linhas
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="max-h-[70vh] overflow-auto">
         <table className="min-w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 z-10 bg-[var(--hd-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--hd-ink-muted)]">
             <tr>
-              {result.columns.map((column) => (
-                <th
-                  className={cn(
-                    "whitespace-nowrap px-4 py-3 font-semibold",
-                    cellAlign(column),
-                  )}
-                  key={column.name}
-                  scope="col"
-                >
-                  {column.label || titleizeColumn(column.name)}
-                </th>
-              ))}
+              {result.columns.map((column) => {
+                const active = sort?.column === column.name;
+                const SortIcon = !active
+                  ? ArrowUpDown
+                  : sort.direction === "asc"
+                    ? ArrowUp
+                    : ArrowDown;
+
+                return (
+                  <th
+                    aria-sort={
+                      active
+                        ? sort.direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : "none"
+                    }
+                    className="whitespace-nowrap p-0 font-semibold"
+                    key={column.name}
+                    scope="col"
+                  >
+                    <button
+                      className={cn(
+                        "flex w-full items-center gap-1.5 px-4 py-3 uppercase tracking-[0.08em] transition hover:text-[var(--hd-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--hd-focus)]",
+                        cellAlign(column) === "text-left"
+                          ? "justify-start"
+                          : "justify-end",
+                        active && "text-[var(--hd-ink)]",
+                      )}
+                      onClick={() => toggleSort(column.name)}
+                      type="button"
+                    >
+                      {column.label || titleizeColumn(column.name)}
+                      <SortIcon
+                        aria-hidden
+                        className={cn("h-3 w-3", !active && "opacity-40")}
+                      />
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--hd-border)]">
-            {result.rows.length === 0 ? (
+            {visibleRows.length === 0 ? (
               <tr>
                 <td
                   className="px-4 py-10 text-center text-[var(--hd-ink-muted)]"
                   colSpan={Math.max(result.columns.length, 1)}
                 >
-                  Nenhum dado encontrado.
+                  {filtering
+                    ? "Nenhuma linha corresponde à busca."
+                    : "Nenhum dado encontrado."}
                 </td>
               </tr>
             ) : (
-              result.rows.map((row, index) => (
+              visibleRows.map((row, index) => (
                 <tr className="hover:bg-[var(--hd-surface-muted)]" key={index}>
                   {result.columns.map((column) => (
                     <td

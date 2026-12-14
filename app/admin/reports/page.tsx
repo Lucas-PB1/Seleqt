@@ -1,11 +1,12 @@
 import Link from "next/link";
 
-import { BarChart3, Plus } from "lucide-react";
+import { BarChart3, Copy, ExternalLink, Plus } from "lucide-react";
 
 import { listDataSourcesForAdmin } from "@/features/data-sources";
 import {
   NewReportForm,
   deleteReportAction,
+  duplicateReportAction,
   listReportsForAdmin,
 } from "@/features/reports";
 import {
@@ -15,6 +16,7 @@ import {
   PageHeader,
 } from "@/features/shared/components/ui";
 import { ConfirmSubmitButton } from "@/features/shared/components/ui/confirm-submit-button";
+import { CopyLinkButton } from "@/features/shared/components/ui/copy-link-button";
 
 export default async function ReportsPage() {
   const [reports, dataSources] = await Promise.all([
@@ -131,6 +133,36 @@ export default async function ReportsPage() {
                     >
                       Editar
                     </Link>
+                    {report.publicEnabled &&
+                    report.status === "published" &&
+                    report.publicSlug ? (
+                      <>
+                        <CopyLinkButton
+                          href={`/r/${report.publicSlug}`}
+                          label="Link"
+                        />
+                        <a
+                          aria-label={`Abrir página pública de ${report.name}`}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                          href={`/r/${report.publicSlug}`}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          <ExternalLink aria-hidden className="h-4 w-4" />
+                          Abrir
+                        </a>
+                      </>
+                    ) : null}
+                    <form action={duplicateReportAction}>
+                      <input name="id" type="hidden" value={report.id} />
+                      <button
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                        type="submit"
+                      >
+                        <Copy aria-hidden className="h-4 w-4" />
+                        Duplicar
+                      </button>
+                    </form>
                     <form action={deleteReportAction}>
                       <input name="id" type="hidden" value={report.id} />
                       <ConfirmSubmitButton

@@ -1,8 +1,9 @@
 import "server-only";
 
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
-import { executeReportForDataSource } from "@/features/report-runner/server/sql-engines";
 import { logReportRun } from "@/features/report-runner/server/run-log-repository";
+import { executeReportForDataSource } from "@/features/report-runner/server/sql-engines";
+import type { ReportQueryResult } from "@/features/report-runner/types";
 import { getReportRepository } from "@/features/reports/server/report-repository";
 import { notFound, unauthorized } from "@/features/shared/lib/app-error";
 import { compareSecretHash } from "@/features/shared/server/crypto";
@@ -68,4 +69,38 @@ export async function executePublishedReportBySlug(input: {
     },
     result,
   };
+}
+
+const EXPORT_PAGE_SIZE = 200;
+
+/** Percorre todas as páginas (respeitando o limite máximo do executor) para exportar. */
+export async function exportPublishedReportBySlug(input: {
+  slug: string;
+  token?: string;
+  parameters: Record<string, unknown>;
+}) {
+  let page = 1;
+  let columns: ReportQueryResult["columns"] = [];
+  const rows: ReportQueryResult["rows"] = [];
+  let name = "";
+
+  while (true) {
+    const { report, result } = await executePublishedReportBySlug({
+      ...input,
+      page,
+      pageSize: EXPORT_PAGE_SIZE,
+    });
+
+    name = report.name;
+    columns = result.columns;
+    rows.push(...result.rows);
+
+    if (!result.pageInfo.hasMore) {
+      break;
+    }
+
+    page += 1;
+  }
+
+  return { name, columns, rows };
 }

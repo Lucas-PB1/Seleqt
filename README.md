@@ -8,8 +8,16 @@ administrativo.
 
 - **Fontes de dados:** cadastro de conexões Postgres e MySQL (somente leitura).
 - **Relatórios:** escreva a consulta SQL, valide e publique em uma página própria (`/r/<slug>`).
+- **Página pública:** filtros por parâmetro, busca e ordenação na tabela, scroll infinito, copiar link e **exportar CSV** (`/api/public/reports/<slug>/export`).
+- **Duplicar relatório:** cria um rascunho privado a partir de outro.
 - **Assistente de IA:** apoio para montar a consulta e os filtros.
 - **Painel admin:** gerencia fontes, relatórios e usuários.
+
+## Segurança
+
+- Só `SELECT`/`WITH` somente leitura, com timeout por consulta (Postgres e MySQL).
+- Em **produção**, defina `ADMIN_EMAIL_ALLOWLIST`: com a lista vazia ninguém vira admin
+  (fora de produção a lista vazia libera qualquer login, para facilitar o desenvolvimento).
 
 ## Tecnologia
 
