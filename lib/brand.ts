@@ -5,5 +5,5 @@
 export const brand = {
   name: "Seleqt",
   tagline: "Do SQL à página pública.",
-  repository: "https://github.com/Lucas-PB1/RelatoriosSQL",
+  repository: "https://github.com/Lucas-PB1/seleqt",
 } as const;

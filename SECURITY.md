@@ -6,7 +6,7 @@ públicos, então segurança é parte central do projeto.
 ## Como reportar uma vulnerabilidade
 
 **Não abra uma issue pública.** Use o
-[reporte privado do GitHub](https://github.com/Lucas-PB1/RelatoriosSQL/security/advisories/new)
+[reporte privado do GitHub](https://github.com/Lucas-PB1/seleqt/security/advisories/new)
 (Security → Report a vulnerability). Inclua:
 
 - descrição e impacto;

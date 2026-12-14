@@ -26,7 +26,7 @@ aparência, raça, religião ou orientação sexual.
 Os mantenedores podem remover, editar ou rejeitar comentários, commits, issues e contribuições
 que violem este código, e banir temporariamente ou permanentemente quem agir de forma
 inapropriada. Casos podem ser reportados de forma privada pelo
-[formulário de segurança do repositório](https://github.com/Lucas-PB1/RelatoriosSQL/security/advisories/new)
+[formulário de segurança do repositório](https://github.com/Lucas-PB1/seleqt/security/advisories/new)
 ou contatando diretamente o mantenedor pelo perfil do GitHub. Todas as denúncias serão analisadas
 com sigilo.
 

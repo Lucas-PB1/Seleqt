@@ -18,7 +18,7 @@ exportação CSV. Tudo roda em um único container, com dados em SQLite e login 
 ## Instalação rápida (Docker)
 
 ```bash
-git clone https://github.com/Lucas-PB1/RelatoriosSQL.git seleqt && cd seleqt
+git clone https://github.com/Lucas-PB1/seleqt.git seleqt && cd seleqt
 cp .env.example .env        # opcional: ajuste AUTH_URL, GEMINI_API_KEY…
 docker compose up -d
 ```
