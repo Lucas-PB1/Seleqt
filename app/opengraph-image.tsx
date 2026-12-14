@@ -33,7 +33,32 @@ export default function OpenGraphImage() {
             fontWeight: 800,
           }}
         >
-          ▤
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              width: 48,
+            }}
+          >
+            <div style={{ height: 10, borderRadius: 3, background: "white" }} />
+            <div
+              style={{
+                height: 6,
+                width: "70%",
+                borderRadius: 3,
+                background: "rgba(255,255,255,0.7)",
+              }}
+            />
+            <div
+              style={{
+                height: 6,
+                width: "90%",
+                borderRadius: 3,
+                background: "white",
+              }}
+            />
+          </div>
         </div>
         <div style={{ fontSize: 48, fontWeight: 800, display: "flex" }}>
           Relatórios{" "}

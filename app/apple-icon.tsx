@@ -18,7 +18,32 @@ export default function AppleIcon() {
         fontWeight: 800,
       }}
     >
-      ▤
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 13,
+          width: 105,
+        }}
+      >
+        <div style={{ height: 22, borderRadius: 3, background: "white" }} />
+        <div
+          style={{
+            height: 13,
+            width: "70%",
+            borderRadius: 3,
+            background: "rgba(255,255,255,0.7)",
+          }}
+        />
+        <div
+          style={{
+            height: 13,
+            width: "90%",
+            borderRadius: 3,
+            background: "white",
+          }}
+        />
+      </div>
     </div>,
     size,
   );
