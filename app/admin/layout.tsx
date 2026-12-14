@@ -13,32 +13,29 @@ export default async function AdminLayout({
   const { user } = await requireAdminPage();
 
   return (
-    <div className="hd-shell min-h-screen text-[var(--hd-ink)]">
+    <div className="hd-shell min-h-screen pb-24 text-[var(--hd-ink)] lg:pb-0">
       <header className="sticky top-0 z-30 border-b border-[var(--hd-border)] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:py-3">
           <div className="flex min-w-0 items-center gap-4">
             <Link
               className="inline-flex shrink-0 items-center rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2"
               href="/admin"
             >
-              <Logo />
+              <Logo size="sm" />
             </Link>
-            <div className="min-w-0 border-l border-[var(--hd-border)] pl-4">
-              <p className="text-sm font-semibold text-[var(--hd-ink)]">
-                Reports
-              </p>
-              <p className="truncate text-xs text-[var(--hd-ink-muted)]">
-                {user.email}
-              </p>
-            </div>
+            <p className="hidden min-w-0 truncate border-l border-[var(--hd-border)] pl-4 text-xs text-[var(--hd-ink-muted)] md:block">
+              {user.email}
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <AdminNav />
             <SignOutButton />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        {children}
+      </main>
     </div>
   );
 }

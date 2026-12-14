@@ -6,6 +6,7 @@ import { conflict, notFound } from "@/features/shared/lib/app-error";
 import { nowIso, toIsoDate } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
 import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
+import { sharedMemoryMap } from "@/features/shared/server/memory-store";
 
 /** Firestore não aceita `undefined` nos valores do documento. */
 function omitUndefinedValues<T extends Record<string, unknown>>(object: T): T {
@@ -30,7 +31,7 @@ export type ReportRepository = {
   delete(id: string): Promise<void>;
 };
 
-const memoryReports = new Map<string, Report>();
+const memoryReports = sharedMemoryMap<Report>("reports");
 
 function normalizeReport(id: string, data: Record<string, unknown>): Report {
   return {

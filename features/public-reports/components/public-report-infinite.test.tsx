@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -79,8 +79,12 @@ describe("PublicReportInfinite", () => {
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/api/public/reports/vendas?page=2&pageSize=1"),
     );
-    expect(await screen.findByText("Beta")).toBeInTheDocument();
-    expect(screen.getByText("Acme")).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole("table")).findByText("Beta"),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByText("Acme"),
+    ).toBeInTheDocument();
   });
 
   it("shows an error and retries loading", async () => {
@@ -106,7 +110,9 @@ describe("PublicReportInfinite", () => {
     expect(await screen.findByText("Falhou")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /tentar de novo/i }));
-    expect(await screen.findByText("Retry")).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole("table")).findByText("Retry"),
+    ).toBeInTheDocument();
   });
 
   it("resets rows when the report instance is remounted with new filters", () => {
@@ -127,7 +133,11 @@ describe("PublicReportInfinite", () => {
       />,
     );
 
-    expect(screen.queryByText("Acme")).not.toBeInTheDocument();
-    expect(screen.getByText("Beta")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).queryByText("Acme"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByText("Beta"),
+    ).toBeInTheDocument();
   });
 });

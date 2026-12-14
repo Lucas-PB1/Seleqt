@@ -1,12 +1,12 @@
 # Relatórios SQL
 
 Sistema seguro de **publicação de relatórios a partir de consultas SQL**. Você conecta fontes
-Postgres e MySQL, valida as consultas e publica páginas responsivas de relatório, com login e painel
+PostgreSQL, MySQL/MariaDB e SQL Server, valida as consultas e publica páginas responsivas de relatório, com login e painel
 administrativo.
 
 ## O que faz
 
-- **Fontes de dados:** cadastro de conexões Postgres e MySQL (somente leitura).
+- **Fontes de dados:** cadastro de conexões PostgreSQL, MySQL/MariaDB e SQL Server (somente leitura), com provedores prontos (Supabase, Neon, Aurora, Azure SQL…).
 - **Relatórios:** escreva a consulta SQL, valide e publique em uma página própria (`/r/<slug>`).
 - **Página pública:** filtros por parâmetro, busca e ordenação na tabela, scroll infinito, copiar link e **exportar CSV** (`/api/public/reports/<slug>/export`).
 - **Duplicar relatório:** cria um rascunho privado a partir de outro.
@@ -15,7 +15,7 @@ administrativo.
 
 ## Segurança
 
-- Só `SELECT`/`WITH` somente leitura, com timeout por consulta (Postgres e MySQL).
+- Só `SELECT`/`WITH` somente leitura, com timeout por consulta (Postgres, MySQL e SQL Server).
 - Em **produção**, defina `ADMIN_EMAIL_ALLOWLIST`: com a lista vazia ninguém vira admin
   (fora de produção a lista vazia libera qualquer login, para facilitar o desenvolvimento).
 

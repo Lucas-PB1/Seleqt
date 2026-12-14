@@ -30,7 +30,10 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-wrap items-center gap-1" aria-label="Admin">
+    <nav
+      aria-label="Admin"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[var(--hd-border)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:flex lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:pb-0"
+    >
       {items.map((item) => {
         const active = item.exact
           ? pathname === item.href
@@ -41,7 +44,7 @@ export function AdminNav() {
           <Link
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition",
+              "flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition lg:inline-flex lg:h-10 lg:flex-row lg:gap-2 lg:rounded-[var(--radius-control)] lg:px-3 lg:text-sm",
               active
                 ? "bg-[var(--hd-orange-soft)] text-[var(--hd-orange-ink)]"
                 : "text-[var(--hd-ink-muted)] hover:bg-[var(--hd-surface-muted)] hover:text-[var(--hd-ink)]",
@@ -49,7 +52,7 @@ export function AdminNav() {
             href={item.href}
             key={item.href}
           >
-            <Icon aria-hidden className="h-4 w-4" />
+            <Icon aria-hidden className="h-5 w-5 lg:h-4 lg:w-4" />
             {item.label}
           </Link>
         );

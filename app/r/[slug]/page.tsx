@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, unauthorized } from "next/navigation";
 
 import { PublicReportInfinite } from "@/features/public-reports";
@@ -7,6 +8,7 @@ import {
 } from "@/features/public-reports/lib/pagination";
 import { executePublishedReportBySlug } from "@/features/public-reports/server/public-report-service";
 import { getReportRepository } from "@/features/reports/server/report-repository";
+import { Logo } from "@/features/shared/components/logo";
 import { Alert } from "@/features/shared/components/ui";
 import { pickAppErrorPayload } from "@/features/shared/lib/app-error";
 
@@ -88,32 +90,67 @@ export default async function PublicReportPage({
 
   if ("errorMessage" in reportResult) {
     return (
-      <main className="hd-shell min-h-screen px-4 py-8">
+      <PublicShell>
         <div className="mx-auto max-w-3xl">
           <Alert title="Não foi possível carregar o relatório" tone="warning">
             {reportResult.errorMessage}
           </Alert>
         </div>
-      </main>
+      </PublicShell>
     );
   }
 
   const { report, result } = reportResult;
 
   return (
-    <main className="hd-shell min-h-screen px-4 py-8">
-      <div className="mx-auto max-w-7xl">
-        <PublicReportInfinite
-          description={report.description}
-          initialResult={result}
-          key={`${slug}:${token ?? ""}:${pageSize}:${JSON.stringify(parameters)}`}
-          parameterDefinitions={report.parameterDefinitions}
-          parameterQuery={parameters}
-          slug={slug}
-          title={report.name}
-          token={token}
-        />
-      </div>
-    </main>
+    <PublicShell>
+      <PublicReportInfinite
+        description={report.description}
+        initialResult={result}
+        key={`${slug}:${token ?? ""}:${pageSize}:${JSON.stringify(parameters)}`}
+        parameterDefinitions={report.parameterDefinitions}
+        parameterQuery={parameters}
+        slug={slug}
+        title={report.name}
+        token={token}
+        updatedAt={formatUpdatedAt(report.defaultTimezone)}
+      />
+    </PublicShell>
+  );
+}
+
+function formatUpdatedAt(timeZone?: string) {
+  const options: Intl.DateTimeFormatOptions = {
+    dateStyle: "short",
+    timeStyle: "short",
+  };
+
+  try {
+    return new Intl.DateTimeFormat("pt-BR", {
+      ...options,
+      timeZone: timeZone || "America/Sao_Paulo",
+    }).format(new Date());
+  } catch {
+    return new Intl.DateTimeFormat("pt-BR", options).format(new Date());
+  }
+}
+
+function PublicShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="hd-shell flex min-h-screen flex-col">
+      <header className="border-b border-[var(--hd-border)] bg-white/80 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center px-4 py-3 sm:px-6">
+          <Link href="/" aria-label="Relatórios SQL — início">
+            <Logo size="sm" />
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {children}
+      </main>
+      <footer className="border-t border-[var(--hd-border)] py-5 text-center text-xs text-[var(--hd-ink-subtle)]">
+        Publicado com Relatórios SQL
+      </footer>
+    </div>
   );
 }

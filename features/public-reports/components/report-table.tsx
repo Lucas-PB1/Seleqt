@@ -2,8 +2,20 @@
 
 import { useMemo, useState } from "react";
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  BarChart3,
+  Table2,
+} from "lucide-react";
 
+import { ReportChart } from "@/features/public-reports/components/report-chart";
+import {
+  buildChartItems,
+  numericColumns,
+  pickChartSpec,
+} from "@/features/public-reports/lib/chart";
 import type { ReportQueryResult } from "@/features/report-runner/types";
 import type { ReportColumn } from "@/features/report-runner/types";
 import { SearchInput } from "@/features/shared/components/ui";
@@ -154,6 +166,16 @@ export function ReportTable({
 }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortState>(null);
+  const [view, setView] = useState<"table" | "chart">("table");
+  const [metric, setMetric] = useState<string | undefined>();
+  const chartSpec = useMemo(
+    () => pickChartSpec(result.columns, metric),
+    [result.columns, metric],
+  );
+  const metrics = useMemo(
+    () => numericColumns(result.columns),
+    [result.columns],
+  );
 
   const visibleRows = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt-BR");
@@ -216,17 +238,113 @@ export function ReportTable({
               value={search}
             />
           </div>
-          {filtering ? (
-            <p
-              className="text-xs text-[var(--hd-ink-muted)]"
-              aria-live="polite"
-            >
-              {visibleRows.length} de {result.rows.length} linhas
-            </p>
-          ) : null}
+          <div className="flex items-center gap-3">
+            {filtering ? (
+              <p
+                aria-live="polite"
+                className="text-xs text-[var(--hd-ink-muted)]"
+              >
+                {visibleRows.length} de {result.rows.length} linhas
+              </p>
+            ) : null}
+            {chartSpec && view === "chart" && metrics.length > 1 ? (
+              <select
+                aria-label="Métrica do gráfico"
+                className="h-9 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-2 text-xs font-semibold text-[var(--hd-ink)]"
+                onChange={(event) => setMetric(event.target.value)}
+                value={chartSpec.valueColumn.name}
+              >
+                {metrics.map((column) => (
+                  <option key={column.name} value={column.name}>
+                    {column.label || titleizeColumn(column.name)}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {chartSpec ? (
+              <div
+                aria-label="Modo de exibição"
+                className="inline-flex rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white p-0.5"
+                role="group"
+              >
+                {(
+                  [
+                    ["table", "Tabela", Table2],
+                    ["chart", "Gráfico", BarChart3],
+                  ] as const
+                ).map(([id, label, Icon]) => (
+                  <button
+                    aria-pressed={view === id}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-semibold transition",
+                      view === id
+                        ? "bg-[var(--hd-orange-soft)] text-[var(--hd-orange-ink)]"
+                        : "text-[var(--hd-ink-muted)] hover:text-[var(--hd-ink)]",
+                    )}
+                    key={id}
+                    onClick={() => setView(id)}
+                    type="button"
+                  >
+                    <Icon aria-hidden className="h-3.5 w-3.5" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
-      <div className="max-h-[70vh] overflow-auto">
+      {view === "chart" && chartSpec ? (
+        <ReportChart
+          formatValue={(value) => formatValue(value, chartSpec.valueColumn)}
+          items={buildChartItems(visibleRows, chartSpec, (value) =>
+            formatValue(value, chartSpec.labelColumn),
+          )}
+          title={`${chartSpec.valueColumn.label || titleizeColumn(chartSpec.valueColumn.name)} por ${(chartSpec.labelColumn.label || titleizeColumn(chartSpec.labelColumn.name)).toLowerCase()}`}
+        />
+      ) : null}
+      {view === "table" || !chartSpec ? (
+        <ul className="divide-y divide-[var(--hd-border)] md:hidden">
+          {visibleRows.length === 0 ? (
+            <li className="px-4 py-10 text-center text-sm text-[var(--hd-ink-muted)]">
+              {filtering
+                ? "Nenhuma linha corresponde à busca."
+                : "Nenhum dado encontrado."}
+            </li>
+          ) : (
+            visibleRows.map((row, index) => (
+              <li className="space-y-1.5 px-4 py-3.5" key={index}>
+                {result.columns.map((column) => (
+                  <div
+                    className="flex items-baseline justify-between gap-4 text-sm"
+                    key={column.name}
+                  >
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--hd-ink-muted)]">
+                      {column.label || titleizeColumn(column.name)}
+                    </span>
+                    <span
+                      className={cn(
+                        "min-w-0 break-words text-right text-[var(--hd-ink)]",
+                        (column.semantic === "integer" ||
+                          column.semantic === "decimal") &&
+                          "tabular-nums",
+                      )}
+                    >
+                      {formatValue(row[column.name], column)}
+                    </span>
+                  </div>
+                ))}
+              </li>
+            ))
+          )}
+        </ul>
+      ) : null}
+      <div
+        className={cn(
+          "max-h-[70vh] overflow-auto",
+          view === "chart" && chartSpec ? "hidden" : "hidden md:block",
+        )}
+      >
         <table className="min-w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 z-10 bg-[var(--hd-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--hd-ink-muted)]">
             <tr>

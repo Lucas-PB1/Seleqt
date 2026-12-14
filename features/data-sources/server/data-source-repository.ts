@@ -9,6 +9,7 @@ import type {
 import { notFound } from "@/features/shared/lib/app-error";
 import { nowIso, toIsoDate } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
+import { sharedMemoryMap } from "@/features/shared/server/memory-store";
 import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
 import { encryptConnectionUrlForStorage } from "@/features/shared/server/postgres-url-crypto";
 
@@ -20,7 +21,7 @@ export type DataSourceRepository = {
   delete(id: string): Promise<void>;
 };
 
-const memoryDataSources = new Map<string, DataSource>();
+const memoryDataSources = sharedMemoryMap<DataSource>("dataSources");
 
 function getStoredConnectionEnc(data: Record<string, unknown>) {
   if (typeof data.connectionEnc === "string") {

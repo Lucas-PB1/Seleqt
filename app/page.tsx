@@ -62,7 +62,7 @@ export default function Home() {
 
           <MotionReveal delay={0.2}>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--hd-ink-muted)]">
-              Conecte fontes Postgres e MySQL somente leitura, valide a
+              Conecte fontes PostgreSQL, MySQL e SQL Server (somente leitura), valide a
               consulta, publique uma página com filtros e exporte para CSV — com
               o acesso protegido por token quando precisar.
             </p>

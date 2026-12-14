@@ -25,6 +25,8 @@ type PublicReportInfiniteProps = {
   parameterDefinitions: ReportParameterDefinition[];
   parameterQuery: Record<string, string | undefined>;
   initialResult: ReportQueryResult;
+  /** Texto já formatado (fuso do relatório) de quando os dados foram consultados. */
+  updatedAt?: string;
 };
 
 function buildApiUrl(
@@ -74,6 +76,7 @@ export function PublicReportInfinite({
   parameterDefinitions,
   parameterQuery,
   initialResult,
+  updatedAt,
 }: PublicReportInfiniteProps) {
   const pageSize = initialResult.pageInfo.pageSize;
   const maxRows = initialResult.pageInfo.maxRows;
@@ -195,6 +198,11 @@ export function PublicReportInfinite({
           {description ? (
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
               {description}
+            </p>
+          ) : null}
+          {updatedAt ? (
+            <p className="mt-1 text-xs text-[var(--hd-ink-subtle)]">
+              Dados consultados em {updatedAt}
             </p>
           ) : null}
         </div>

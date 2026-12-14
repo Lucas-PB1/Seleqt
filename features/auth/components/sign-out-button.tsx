@@ -6,8 +6,15 @@ import { Button } from "@/features/shared/components/ui";
 export function SignOutButton() {
   return (
     <form action={signOutAction}>
-      <Button icon={LogOut} type="submit" variant="secondary">
-        Sair
+      <Button
+        aria-label="Sair"
+        icon={LogOut}
+        size="sm"
+        title="Sair"
+        type="submit"
+        variant="secondary"
+      >
+        <span className="hidden sm:inline">Sair</span>
       </Button>
     </form>
   );

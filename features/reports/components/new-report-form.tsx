@@ -7,6 +7,7 @@ import { Bot, CheckCircle2, Play, Plus } from "lucide-react";
 
 import { ReportTable } from "@/features/public-reports";
 import type { ReportQueryResult } from "@/features/report-runner/types";
+import { inferParameterDefinitions } from "@/features/reports/lib/detect-parameters";
 import { createReportAction } from "@/features/reports/server/actions";
 import {
   Alert,
@@ -21,9 +22,6 @@ type DataSourceOption = { id: string; name: string };
 
 type SqlMode = "manual" | "gemini";
 
-/** Igual ao hidden `parameterDefinitions` do formulário. */
-const PARAMETER_DEFINITIONS_JSON = "[]";
-
 export function NewReportForm({
   dataSources,
 }: {
@@ -31,6 +29,15 @@ export function NewReportForm({
 }) {
   const [mode, setMode] = useState<SqlMode>("manual");
   const [sql, setSql] = useState("");
+  /** `:param` escritos no SQL viram filtros opcionais automaticamente (editáveis depois). */
+  const parameterDefinitions = useMemo(
+    () => inferParameterDefinitions(sql),
+    [sql],
+  );
+  const parameterDefinitionsJson = useMemo(
+    () => JSON.stringify(parameterDefinitions),
+    [parameterDefinitions],
+  );
   const [prompt, setPrompt] = useState("");
   const [dataSourceId, setDataSourceId] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -125,7 +132,7 @@ export function NewReportForm({
           dataSourceId,
           page: 1,
           pageSize: 50,
-          parameterDefinitions: PARAMETER_DEFINITIONS_JSON,
+          parameterDefinitions: parameterDefinitionsJson,
           parameters: {},
           sql: sql.trim(),
         }),
@@ -160,7 +167,7 @@ export function NewReportForm({
     } finally {
       setPreviewLoading(false);
     }
-  }, [canTestQuery, dataSourceId, sql]);
+  }, [canTestQuery, dataSourceId, parameterDefinitionsJson, sql]);
 
   const handleSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
@@ -311,6 +318,21 @@ export function NewReportForm({
           />
         </Field>
 
+        {parameterDefinitions.length > 0 ? (
+          <p className="text-xs text-[var(--hd-ink-muted)]">
+            Filtros detectados no SQL:{" "}
+            {parameterDefinitions.map((definition) => (
+              <code
+                className="mr-1 rounded bg-[var(--hd-orange-soft)] px-1.5 py-0.5 text-[var(--hd-orange-ink)]"
+                key={definition.name}
+              >
+                :{definition.name}
+              </code>
+            ))}
+            — ficam opcionais; ajuste tipo e rótulo depois de criar.
+          </p>
+        ) : null}
+
         <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-4">
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -344,7 +366,11 @@ export function NewReportForm({
         </div>
       </fieldset>
 
-      <input name="parameterDefinitions" type="hidden" value="[]" />
+      <input
+        name="parameterDefinitions"
+        type="hidden"
+        value={parameterDefinitionsJson}
+      />
       <input name="columnPresentation" type="hidden" value="" />
       <input name="status" type="hidden" value="draft" />
       <input name="publicAccess" type="hidden" value="open" />

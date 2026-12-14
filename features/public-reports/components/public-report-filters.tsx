@@ -85,7 +85,11 @@ export function PublicReportFilters({
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {definitions.map((def) => {
           const id = `filter-${def.name}`;
-          const label = def.label?.trim() || def.name;
+          const label =
+            def.label?.trim() ||
+            def.name
+              .replace(/[_-]+/g, " ")
+              .replace(/^\w/, (c) => c.toUpperCase());
 
           if (def.type === "boolean") {
             return (

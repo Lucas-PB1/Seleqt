@@ -120,26 +120,26 @@ export default async function AdminPage() {
         </section>
       </MotionReveal>
 
-      <MotionStagger className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <MotionStagger className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {metrics.map((metric) => {
           const Icon = metric.icon;
 
           return (
             <MotionItem key={metric.label}>
               <Link
-                className="hd-card group block h-full p-5 transition hover:-translate-y-1 hover:border-[var(--hd-orange)] hover:shadow-xl hover:shadow-slate-900/8"
+                className="hd-card group block h-full p-4 transition sm:p-5 hover:-translate-y-1 hover:border-[var(--hd-orange)] hover:shadow-xl hover:shadow-slate-900/8"
                 href={metric.href}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--hd-orange-soft)] text-[var(--hd-orange)] transition group-hover:scale-105">
+                <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--hd-orange-soft)] text-[var(--hd-orange)] transition group-hover:scale-105 sm:h-11 sm:w-11">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <Badge tone={metric.tone}>{metric.detail}</Badge>
                 </div>
-                <p className="mt-5 text-sm font-semibold text-[var(--hd-ink-muted)]">
+                <p className="mt-3 text-sm font-semibold text-[var(--hd-ink-muted)] sm:mt-5">
                   {metric.label}
                 </p>
-                <p className="mt-2 text-4xl font-semibold tracking-tight text-[var(--hd-ink)]">
+                <p className="mt-1 text-3xl font-semibold tracking-tight text-[var(--hd-ink)] sm:mt-2 sm:text-4xl">
                   {metric.value}
                 </p>
               </Link>

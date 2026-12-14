@@ -2,6 +2,7 @@ import "server-only";
 
 import { nowIso, toIsoDate } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
+import { sharedMemoryMap } from "@/features/shared/server/memory-store";
 import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
 import type {
   UpsertUserProfileInput,
@@ -14,7 +15,7 @@ export type UserRepository = {
   upsert(input: UpsertUserProfileInput): Promise<UserProfile>;
 };
 
-const memoryUsers = new Map<string, UserProfile>();
+const memoryUsers = sharedMemoryMap<UserProfile>("users");
 
 function normalizeUser(id: string, data: Record<string, unknown>): UserProfile {
   return {

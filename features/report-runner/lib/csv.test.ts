@@ -24,3 +24,14 @@ describe("toCsv", () => {
     expect(csv).toContain(",-5\r\n");
   });
 });
+
+describe("toCsv dates", () => {
+  it("writes date columns without time", () => {
+    const csv = toCsv(
+      [{ name: "dia", semantic: "date" }],
+      [{ dia: "2024-01-15T00:00:00.000Z" }],
+    );
+
+    expect(csv).toContain("\r\n2024-01-15\r\n");
+  });
+});

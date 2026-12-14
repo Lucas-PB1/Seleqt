@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ReportTable, formatDate } from "./report-table";
@@ -44,9 +44,15 @@ describe("ReportTable", () => {
     expect(
       screen.getByRole("columnheader", { name: "Cliente" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Acme")).toBeInTheDocument();
-    expect(screen.getByText("Sim")).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByText("Acme"),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByText("Sim"),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table")).getByText("—"),
+    ).toBeInTheDocument();
   });
 
   it("renders semantic number formatting", () => {
@@ -79,7 +85,7 @@ describe("ReportTable", () => {
       screen.getByRole("columnheader", { name: "Total" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
+      within(screen.getByRole("table")).getByText(
         (content) => content.replace(/\s/g, " ") === "R$ 1.234,50",
       ),
     ).toBeInTheDocument();

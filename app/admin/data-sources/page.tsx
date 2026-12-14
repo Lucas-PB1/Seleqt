@@ -34,7 +34,7 @@ export default async function DataSourcesPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        description="Cadastre conexões Postgres e MySQL, valide credenciais e mantenha o schema sincronizado para relatórios e IA."
+        description="Cadastre conexões PostgreSQL, MySQL/MariaDB e SQL Server, valide credenciais e mantenha o schema sincronizado para relatórios e IA."
         eyebrow="Fontes"
         title="Conexões SQL"
       />
