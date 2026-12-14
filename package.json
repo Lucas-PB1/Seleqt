@@ -1,0 +1,61 @@
+{
+  "name": "seleqt",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose --profile demo up -d demo-vendas demo-atendimentos",
+    "db:down": "docker compose --profile demo down",
+    "db:restart": "docker compose --profile demo down && pnpm db:up",
+    "db:populate": "docker compose exec -T demo-vendas psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql && docker compose exec -T demo-atendimentos psql -U relatorios_owner -d relatorios_ops -v ON_ERROR_STOP=1 < scripts/seed-relatorios-ops.sql",
+    "db:reset": "docker compose --profile demo down -v && pnpm db:up",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@types/mssql": "^12.3.2",
+    "@types/pg": "^8.20.0",
+    "lucide-react": "^1.14.0",
+    "motion": "^12.38.0",
+    "mssql": "^12.8.4",
+    "mysql2": "^3.22.3",
+    "next": "16.2.4",
+    "next-auth": "5.0.0-beta.30",
+    "pg": "^8.20.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.4",
+    "eslint-config-prettier": "^10.1.1",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.5.3",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}

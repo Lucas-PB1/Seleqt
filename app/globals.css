@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --rs-primary: #0f766e;
+  --rs-primary-strong: #115e59;
+  --rs-primary-soft: #e6f6f3;
+  --rs-primary-ink: #0b4a45;
+  --rs-gray: #6b7a86;
+  --rs-ink: #0f1b24;
+  --rs-ink-muted: #55636d;
+  --rs-ink-subtle: #8794a0;
+  --rs-border: #dbe3e8;
+  --rs-border-strong: #b9c5cd;
+  --rs-surface: #ffffff;
+  --rs-surface-muted: #f6f9fa;
+  --rs-page: #f3f6f8;
+  --rs-focus: #0f766e;
+  --radius-surface: 8px;
+  --radius-control: 6px;
+  --background: var(--rs-page);
+  --foreground: var(--rs-ink);
+  --app-font-sans:
+    "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-mono:
+    "SFMono-Regular", Consolas, "Liberation Mono", "Roboto Mono", monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--app-font-sans);
+}
+
+::selection {
+  background: var(--rs-primary-soft);
+  color: var(--rs-primary-ink);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--app-font-mono);
+}
+
+.rs-shell {
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(15, 118, 110, 0.12),
+      transparent 28rem
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), transparent 22rem),
+    var(--rs-page);
+}
+
+.rs-card {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--radius-surface);
+  background: var(--rs-surface);
+  box-shadow: 0 1px 2px rgba(15, 27, 36, 0.04);
+}
+
+.rs-section-title {
+  color: var(--rs-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.rs-muted {
+  color: var(--rs-ink-muted);
+}
+
+.rs-logo {
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.rs-glass {
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 48px rgba(15, 27, 36, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+.rs-hero-grid {
+  background-image:
+    linear-gradient(rgba(107, 122, 134, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 122, 134, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, black, transparent 76%);
+}

@@ -1,0 +1,33 @@
+import Link from "next/link";
+
+import { ShieldAlert } from "lucide-react";
+
+import { Logo } from "@/features/shared/components/logo";
+import { LinkButton } from "@/features/shared/components/ui";
+
+export default function UnauthorizedPage() {
+  return (
+    <main className="rs-shell flex min-h-screen items-center justify-center px-4 py-12">
+      <section className="rs-card w-full max-w-md p-6 text-center">
+        <Logo />
+        <div className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--rs-primary-soft)] text-[var(--rs-primary)]">
+          <ShieldAlert aria-hidden className="h-6 w-6" />
+        </div>
+        <h1 className="mt-4 text-2xl font-semibold text-[var(--rs-ink)]">
+          Acesso não autorizado
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--rs-ink-muted)]">
+          Entre com uma conta autorizada para acessar o Seleqt.
+        </p>
+        <div className="mt-6">
+          <LinkButton href="/login">Entrar</LinkButton>
+        </div>
+        <p className="mt-4 text-xs text-[var(--rs-ink-subtle)]">
+          <Link className="font-semibold text-[var(--rs-primary)]" href="/">
+            Voltar para o início
+          </Link>
+        </p>
+      </section>
+    </main>
+  );
+}
