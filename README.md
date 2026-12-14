@@ -35,9 +35,23 @@ pnpm db:populate     # carrega os dados de exemplo
 pnpm dev             # http://localhost:3000
 ```
 
+## Deploy (Vercel)
+
+Projeto `relatorios-sql`, ligado a este repositório (branch `main` = produção). Variáveis:
+
+| Variável | Obrigatória | Observação |
+| --- | --- | --- |
+| `AUTH_SECRET` | sim | também cifra as URLs das fontes de dados |
+| `AUTH_TRUST_HOST` | sim | `true` |
+| `ADMIN_EMAIL_ALLOWLIST` | sim | e-mails admin, separados por vírgula |
+| `FIREBASE_*`, `NEXT_PUBLIC_FIREBASE_*` | sim | Auth + Firestore; sem Firestore os dados ficam só na memória do servidor e somem |
+| `GEMINI_API_KEY` | opcional | habilita a IA |
+| `POSTGRES_CONNECTION_*` | opcional | conexões referenciadas por `connectionRef` |
+
 ## Documentação de planejamento
 
 - [docs/planejamento/README.md](./docs/planejamento/README.md) — roadmap em fases (login → bancos → SQL → landing → Gemini)
+- [docs/identidade-visual.md](./docs/identidade-visual.md) — logo, cores, tipografia e padrões de UI
 - [docs/planejamento/diretrizes.md](./docs/planejamento/diretrizes.md) — Firebase (Google + e-mail/senha, Storage/avatar), Clean Code, DRY, SOLID, feature pattern, ESLint/Prettier/Trivago
 
 Qualidade: `pnpm lint`, `pnpm format` / `pnpm format:check`, `pnpm test` / `pnpm test:coverage`.
