@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 
 import { DatabaseZap } from "lucide-react";
 
+import { ENGINES, PROVIDER_PRESETS } from "@/features/data-sources/lib/engines";
 import { createDataSourceAction } from "@/features/data-sources/server/actions";
 import type { DataSourceType } from "@/features/data-sources/types";
 import {
@@ -15,13 +16,12 @@ import {
   Textarea,
 } from "@/features/shared/components/ui";
 
-const connectionPlaceholder: Record<DataSourceType, string> = {
-  mysql: "mysql://root:senha@shared-mysql:3306/base",
-  postgres: "postgres://usuario:senha@host:5432/base",
-};
-
 export function NewDataSourceForm() {
-  const [type, setType] = useState<DataSourceType>("postgres");
+  const [providerId, setProviderId] = useState("postgres");
+  const provider =
+    PROVIDER_PRESETS.find((item) => item.id === providerId) ??
+    PROVIDER_PRESETS[0];
+  const type: DataSourceType = provider.type;
   const [url, setUrl] = useState("");
   const [verified, setVerified] = useState(false);
   const [pending, setPending] = useState(false);
@@ -46,9 +46,9 @@ export function NewDataSourceForm() {
     [resetVerification],
   );
 
-  const handleTypeChange = useCallback(
-    (value: DataSourceType) => {
-      setType(value);
+  const handleProviderChange = useCallback(
+    (value: string) => {
+      setProviderId(value);
       resetVerification();
     },
     [resetVerification],
@@ -114,25 +114,38 @@ export function NewDataSourceForm() {
         <Field htmlFor="new-ds-name" label="Nome" required>
           <Input id="new-ds-name" name="name" minLength={2} required />
         </Field>
-        <Field htmlFor="new-ds-type" label="Tipo" required>
+        <Field
+          hint={`Motor usado: ${ENGINES[type].label}`}
+          htmlFor="new-ds-provider"
+          label="Banco / provedor"
+          required
+        >
           <Select
-            id="new-ds-type"
-            name="type"
-            onChange={(e) => handleTypeChange(e.target.value as DataSourceType)}
-            value={type}
+            id="new-ds-provider"
+            onChange={(e) => handleProviderChange(e.target.value)}
+            value={providerId}
           >
-            <option value="postgres">Postgres</option>
-            <option value="mysql">MySQL</option>
+            {PROVIDER_PRESETS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
           </Select>
+          <input name="type" type="hidden" value={type} />
         </Field>
         <div className="md:col-span-2">
-          <Field htmlFor="new-ds-url" label="URL de conexão" required>
+          <Field
+            hint={provider.hint}
+            htmlFor="new-ds-url"
+            label="URL de conexão"
+            required
+          >
             <Input
               autoComplete="off"
               id="new-ds-url"
               name="connectionUrl"
               onChange={(e) => onUrlChange(e.target.value)}
-              placeholder={connectionPlaceholder[type]}
+              placeholder={provider.placeholder}
               required
               type="password"
               value={url}

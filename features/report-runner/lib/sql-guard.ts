@@ -105,7 +105,14 @@ export function stripCommentsAndStrings(sql: string) {
   return output;
 }
 
-export function assertReadOnlySelectSql(sql: string) {
+/** SQL Server nao tem transacao somente leitura: bloqueia o que escreve/executa por outras vias. */
+const FORBIDDEN_MSSQL =
+  /\b(into|exec|xp_\w+|sp_\w+|openrowset|opendatasource|openquery|bulk|shutdown|waitfor|dbcc|backup|restore|use)\b/i;
+
+export function assertReadOnlySelectSql(
+  sql: string,
+  dialect: SqlDialect = "postgres",
+) {
   const normalizedInput = normalizeSqlAsciiQuotes(sql).trim();
   /** Só para validar comando/forbid — substitui literais por `''` e não deve ser devolvida. */
   const cleaned = stripCommentsAndStrings(normalizedInput).trim();
@@ -127,6 +134,10 @@ export function assertReadOnlySelectSql(sql: string) {
     throw badRequest("SQL contem comando nao permitido.");
   }
 
+  if (dialect === "mssql" && FORBIDDEN_MSSQL.test(withoutTrailingSemicolon)) {
+    throw badRequest("SQL contem comando nao permitido no SQL Server.");
+  }
+
   return normalizedInput.replace(/;\s*$/, "").trim();
 }
 
@@ -135,7 +146,7 @@ export type CompiledNamedSql = {
   values: unknown[];
 };
 
-export type SqlDialect = "postgres" | "mysql";
+export type SqlDialect = "postgres" | "mysql" | "mssql";
 
 /** Remove literais entre aspas simples para :nome não apanhar `:MI` em TO_CHAR(..., 'HH24:MI'). */
 function maskSingleQuotedLiterals(sql: string): {
@@ -194,11 +205,17 @@ export function compileNamedParameters(
       const existing = positions.get(name);
 
       if (existing) {
-        return `$${existing}`;
+        return dialect === "mssql" ? `@p${existing}` : `$${existing}`;
       }
 
       values.push(valuesByName[name]);
       positions.set(name, values.length);
+
+      if (dialect === "mssql") {
+        /** tedious tipa o parametro pelo valor JS; sem cast. */
+        return `@p${values.length}`;
+      }
+
       const cast = postgresCastForBind(
         name,
         valuesByName[name],

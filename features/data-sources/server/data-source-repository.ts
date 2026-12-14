@@ -1,9 +1,9 @@
 import "server-only";
 
+import { normalizeDataSourceType } from "@/features/data-sources/lib/engines";
 import type {
   DataSource,
   DataSourceCreateInput,
-  DataSourceType,
   DataSourceUpdateInput,
 } from "@/features/data-sources/types";
 import { notFound } from "@/features/shared/lib/app-error";
@@ -21,10 +21,6 @@ export type DataSourceRepository = {
 };
 
 const memoryDataSources = new Map<string, DataSource>();
-
-function normalizeDataSourceType(value: unknown): DataSourceType {
-  return value === "mysql" ? "mysql" : "postgres";
-}
 
 function getStoredConnectionEnc(data: Record<string, unknown>) {
   if (typeof data.connectionEnc === "string") {
@@ -194,7 +190,8 @@ class FirestoreDataSourceRepository implements DataSourceRepository {
       name: input.name,
       type: input.type,
       connectionEnc: storedEnc ?? null,
-      postgresConnectionEnc: input.type === "postgres" ? storedEnc ?? null : null,
+      postgresConnectionEnc:
+        input.type === "postgres" ? (storedEnc ?? null) : null,
       schemaVersion: input.schemaVersion || null,
       schemaDoc: input.schemaDoc || null,
       updatedAt: nowIso(),

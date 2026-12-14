@@ -1,10 +1,16 @@
 import { z } from "zod";
 
+import {
+  DATA_SOURCE_TYPES,
+  ENGINES,
+} from "@/features/data-sources/lib/engines";
 import type { DataSourceType } from "@/features/data-sources/types";
 
 const nameSchema = z.string().trim().min(2, "Informe um nome.").max(120);
 
-export const dataSourceTypeSchema = z.enum(["postgres", "mysql"]);
+export const dataSourceTypeSchema = z.enum(
+  DATA_SOURCE_TYPES as [DataSourceType, ...DataSourceType[]],
+);
 
 export const connectionUrlSchema = z
   .string()
@@ -30,15 +36,11 @@ export function validateConnectionUrlForType(
     return "URL de conexão inválida.";
   }
 
-  if (type === "postgres") {
-    return parsed.protocol === "postgres:" || parsed.protocol === "postgresql:"
-      ? null
-      : "Use uma URL Postgres iniciada por postgres:// ou postgresql://.";
-  }
+  const engine = ENGINES[type];
 
-  return parsed.protocol === "mysql:" || parsed.protocol === "mysql2:"
+  return engine.protocols.includes(parsed.protocol)
     ? null
-    : "Use uma URL MySQL iniciada por mysql://.";
+    : `Use uma URL ${engine.label} iniciada por ${engine.protocols[0]}//.`;
 }
 
 export const dataSourceCreateSchema = z

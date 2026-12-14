@@ -160,3 +160,32 @@ describe("sql guard", () => {
     expect(paginated.values).toEqual([1, 200]);
   });
 });
+
+describe("sql guard - SQL Server", () => {
+  it("compiles named parameters to @pN and reuses repeated names", () => {
+    const compiled = compileNamedParameters(
+      "select * from vendas where a = :x or b = :x and c = :y",
+      { x: 1, y: "z" },
+      undefined,
+      "mssql",
+    );
+
+    expect(compiled.sql).toBe(
+      "select * from vendas where a = @p1 or b = @p1 and c = @p2",
+    );
+    expect(compiled.values).toEqual([1, "z"]);
+  });
+
+  it("blocks statements that bypass a read-only transaction", () => {
+    for (const sql of [
+      "select * into nova from t",
+      "select 1 from t; exec xp_cmdshell 'dir'",
+      "select * from openrowset('x','y','z')",
+    ]) {
+      expect(() => assertReadOnlySelectSql(sql, "mssql")).toThrow();
+    }
+    expect(() =>
+      assertReadOnlySelectSql("select 1 as a", "mssql"),
+    ).not.toThrow();
+  });
+});

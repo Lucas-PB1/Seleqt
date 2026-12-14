@@ -79,3 +79,9 @@ export function buildMysqlSchemaMarkdown(
 ) {
   return buildSqlSchemaMarkdown({ ...input, engine: "mysql" });
 }
+
+export function buildMssqlSchemaMarkdown(
+  input: Omit<BuildSchemaMarkdownInput, "engine">,
+) {
+  return buildSqlSchemaMarkdown({ ...input, engine: "mssql" });
+}

@@ -58,6 +58,15 @@ const MYSQL_RULES = [
   "- Para texto parcial, use LIKE com CONCAT('%', :param, '%') quando fizer sentido.",
 ].join("\n");
 
+const MSSQL_RULES = [
+  "**SQL Server / T-SQL (obrigatorio seguir):**",
+  "- Gere T-SQL compativel com SQL Server 2019+. Nao use LIMIT, ILIKE, :: nem backticks.",
+  "- Para limitar linhas use SELECT TOP (n) ou ORDER BY ... OFFSET n ROWS FETCH NEXT m ROWS ONLY.",
+  "- Datas: DATEADD(day, -30, CAST(GETDATE() AS date)), CONVERT/FORMAT para texto.",
+  "- Texto parcial: LIKE '%' + :param + '%'. Identificadores com colchetes [assim] quando necessario.",
+  "- Nunca use INTO, EXEC, sp_*, xp_*: apenas SELECT/WITH.",
+].join("\n");
+
 const GEMINI_RETRY_MAX_ATTEMPTS = 4;
 const GEMINI_RETRY_BASE_MS = 900;
 
@@ -176,7 +185,11 @@ function buildFullPrompt(input: {
 }): string {
   return [
     COMMON_RULES,
-    input.dataSourceType === "mysql" ? MYSQL_RULES : POSTGRES_RULES,
+    {
+      mssql: MSSQL_RULES,
+      mysql: MYSQL_RULES,
+      postgres: POSTGRES_RULES,
+    }[input.dataSourceType],
     `Dialeto: ${input.dataSourceType}.`,
     "",
     "Schema em Markdown:",
@@ -210,7 +223,7 @@ export async function suggestSqlWithGemini(input: {
     const text = await generateGeminiJson(apiKey, model, fullPrompt);
     const suggestion = responseSchema.parse(JSON.parse(text));
 
-    assertReadOnlySelectSql(suggestion.sql);
+    assertReadOnlySelectSql(suggestion.sql, input.dataSourceType);
 
     const lintIssue =
       input.dataSourceType === "postgres"

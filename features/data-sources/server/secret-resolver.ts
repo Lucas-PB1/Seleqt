@@ -6,6 +6,7 @@ import { decryptConnectionUrlFromStorage } from "@/features/shared/server/postgr
 
 const dataSourceTypeLabel = {
   mysql: "MySQL",
+  mssql: "SQL Server",
   postgres: "Postgres",
 } as const;
 

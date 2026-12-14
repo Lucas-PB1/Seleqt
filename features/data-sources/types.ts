@@ -1,4 +1,4 @@
-export type DataSourceType = "postgres" | "mysql";
+export type DataSourceType = "postgres" | "mysql" | "mssql";
 
 export type DataSource = {
   id: string;

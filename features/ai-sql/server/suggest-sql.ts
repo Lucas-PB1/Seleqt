@@ -8,6 +8,7 @@ import {
 } from "@/features/ai-sql/lib/filter-columns";
 import { logAiSuggestion } from "@/features/ai-sql/server/ai-suggestion-repository";
 import { suggestSqlWithGemini } from "@/features/ai-sql/server/gemini";
+import { ENGINES } from "@/features/data-sources/lib/engines";
 import { getDataSourceRepository } from "@/features/data-sources/server/data-source-repository";
 import type { DataSourceType } from "@/features/data-sources/types";
 import type { ReportParameterDefinition } from "@/features/reports/types";
@@ -19,7 +20,7 @@ function buildWireFiltersPrompt(
   bindings: WireFilterColumnPayload[],
   dataSourceType: DataSourceType,
 ): string {
-  const dialectLabel = dataSourceType === "mysql" ? "MySQL" : "PostgreSQL";
+  const dialectLabel = ENGINES[dataSourceType].aiDialect;
   const paramLines = definitions
     .map((definition) => {
       const label = definition.label ? ` — ${definition.label}` : "";
@@ -39,9 +40,14 @@ function buildWireFiltersPrompt(
     "Use OBRIGATORIAMENTE o mapeamento parametro -> coluna abaixo para saber qual coluna filtrar em cada :param.",
     "Preserve joins, SELECT, GROUP BY, ORDER BY quando possivel; altere sobretudo o WHERE para filtros opcionais.",
     "Todos os parametros sao opcionais: quando :param for NULL ou texto vazio apos trim, ignore esse filtro.",
-    dataSourceType === "mysql"
-      ? "Para texto em colunas de texto/nome use LIKE + CONCAT quando fizer sentido; para datas/timestamps use funcoes MySQL."
-      : "Para texto em colunas de texto/nome use ILIKE parcial quando fizer sentido; para datas/timestamps compare com cast adequado.",
+    {
+      mssql:
+        "Para texto use LIKE '%' + :param + '%' quando fizer sentido; para datas use CAST/CONVERT e DATEADD do T-SQL.",
+      mysql:
+        "Para texto em colunas de texto/nome use LIKE + CONCAT quando fizer sentido; para datas/timestamps use funcoes MySQL.",
+      postgres:
+        "Para texto em colunas de texto/nome use ILIKE parcial quando fizer sentido; para datas/timestamps compare com cast adequado.",
+    }[dataSourceType],
     "Nao invente colunas fora do mapeamento.",
     "",
     "Mapeamento parametro -> coluna fisica:",

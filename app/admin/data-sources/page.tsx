@@ -7,7 +7,10 @@ import {
   updateDataSourceAction,
 } from "@/features/data-sources";
 import { NewDataSourceForm } from "@/features/data-sources/components/new-data-source-form";
-import type { DataSourceType } from "@/features/data-sources/types";
+import {
+  DATA_SOURCE_TYPES,
+  ENGINES,
+} from "@/features/data-sources/lib/engines";
 import {
   Badge,
   Button,
@@ -24,16 +27,6 @@ import { ConfirmSubmitButton } from "@/features/shared/components/ui/confirm-sub
 /** Coluna de rótulo (lista tipo definição). */
 const rowLabelClass =
   "text-sm font-semibold text-[var(--hd-ink-muted)] sm:w-36 sm:flex-shrink-0 sm:pt-2.5";
-
-const dataSourceTypeLabel: Record<DataSourceType, string> = {
-  mysql: "MySQL",
-  postgres: "Postgres",
-};
-
-const connectionPlaceholder: Record<DataSourceType, string> = {
-  mysql: "mysql://root:senha@shared-mysql:3306/base",
-  postgres: "postgres://utilizador:senha@host:porta/base",
-};
 
 export default async function DataSourcesPage() {
   const dataSources = await listDataSourcesForAdmin();
@@ -85,9 +78,7 @@ export default async function DataSourcesPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Badge tone="brand">
-                  {dataSourceTypeLabel[dataSource.type]}
-                </Badge>
+                <Badge tone="brand">{ENGINES[dataSource.type].label}</Badge>
                 {dataSource.schemaDoc ? (
                   <Badge tone="success">Schema sincronizado</Badge>
                 ) : (
@@ -183,8 +174,11 @@ export default async function DataSourcesPage() {
                       id={`type-${dataSource.id}`}
                       name="type"
                     >
-                      <option value="postgres">Postgres</option>
-                      <option value="mysql">MySQL</option>
+                      {DATA_SOURCE_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {ENGINES[type].label}
+                        </option>
+                      ))}
                     </Select>
                   </div>
                 </div>
@@ -206,7 +200,7 @@ export default async function DataSourcesPage() {
                       autoComplete="off"
                       id={`pg-url-${dataSource.id}`}
                       name="connectionUrl"
-                      placeholder={connectionPlaceholder[dataSource.type]}
+                      placeholder={ENGINES[dataSource.type].placeholder}
                       type="password"
                     />
                     <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--hd-ink-muted)]">

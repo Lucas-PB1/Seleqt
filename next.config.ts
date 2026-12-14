@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true,
   },
-  serverExternalPackages: ["firebase-admin", "pg"],
+  serverExternalPackages: ["firebase-admin", "pg", "mssql", "mysql2"],
 };
 
 export default nextConfig;

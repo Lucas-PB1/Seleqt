@@ -1,13 +1,18 @@
 import "server-only";
 
-import type {
-  DataSource,
-  DataSourceType,
-} from "@/features/data-sources/types";
+import type { DataSource, DataSourceType } from "@/features/data-sources/types";
 import {
+  buildMssqlSchemaMarkdown,
   buildMysqlSchemaMarkdown,
   buildPostgresSchemaMarkdown,
 } from "@/features/report-runner/lib/schema-markdown";
+import {
+  executeMssqlReport,
+  introspectMssqlSchema,
+  introspectMssqlSchemaFromConnectionString,
+  testMssqlConnection,
+  testMssqlConnectionString,
+} from "@/features/report-runner/server/mssql";
 import {
   executeMysqlReport,
   introspectMysqlSchema,
@@ -30,12 +35,17 @@ type SchemaIntrospection = Awaited<
 >;
 
 export const dataSourceTypeLabels: Record<DataSourceType, string> = {
+  mssql: "SQL Server",
   mysql: "MySQL",
   postgres: "Postgres",
 };
 
 export function defaultSchemaForDataSourceType(type: DataSourceType) {
-  return type === "mysql" ? "database()" : "public";
+  if (type === "mysql") {
+    return "database()";
+  }
+
+  return type === "mssql" ? "dbo" : "public";
 }
 
 export async function testConnectionStringForType(
@@ -46,12 +56,20 @@ export async function testConnectionStringForType(
     return testMysqlConnectionString(connectionString);
   }
 
+  if (type === "mssql") {
+    return testMssqlConnectionString(connectionString);
+  }
+
   return testPostgresConnectionString(connectionString);
 }
 
 export async function testDataSourceConnection(dataSource: DataSource) {
   if (dataSource.type === "mysql") {
     return testMysqlConnection(dataSource);
+  }
+
+  if (dataSource.type === "mssql") {
+    return testMssqlConnection(dataSource);
   }
 
   return testPostgresConnection(dataSource);
@@ -65,12 +83,20 @@ export async function introspectSchemaFromConnectionStringForType(
     return introspectMysqlSchemaFromConnectionString(connectionString);
   }
 
+  if (type === "mssql") {
+    return introspectMssqlSchemaFromConnectionString(connectionString);
+  }
+
   return introspectPostgresSchemaFromConnectionString(connectionString);
 }
 
 export async function introspectDataSourceSchema(dataSource: DataSource) {
   if (dataSource.type === "mysql") {
     return introspectMysqlSchema(dataSource);
+  }
+
+  if (dataSource.type === "mssql") {
+    return introspectMssqlSchema(dataSource);
   }
 
   return introspectPostgresSchema(dataSource);
@@ -93,6 +119,10 @@ export function buildSchemaMarkdownForType(input: {
     return buildMysqlSchemaMarkdown(common);
   }
 
+  if (input.type === "mssql") {
+    return buildMssqlSchemaMarkdown(common);
+  }
+
   return buildPostgresSchemaMarkdown(common);
 }
 
@@ -107,6 +137,10 @@ export async function executeReportForDataSource(input: {
 }) {
   if (input.dataSource.type === "mysql") {
     return executeMysqlReport(input);
+  }
+
+  if (input.dataSource.type === "mssql") {
+    return executeMssqlReport(input);
   }
 
   if (input.dataSource.type === "postgres") {

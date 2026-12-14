@@ -13,7 +13,8 @@ export function semanticFromDbType(
 
   if (
     normalizedType.includes("timestamp") ||
-    normalizedType.includes("datetime")
+    normalizedType.includes("datetime") ||
+    normalizedType === "smalldatetime"
   ) {
     return "datetime";
   }
@@ -32,6 +33,7 @@ export function semanticFromDbType(
       "smallint",
       "mediumint",
       "tinyint",
+      "money",
     ].some((type) => normalizedType.includes(type))
   ) {
     return "integer";
@@ -45,7 +47,9 @@ export function semanticFromDbType(
     return "decimal";
   }
 
-  if (["bool", "boolean"].some((type) => normalizedType.includes(type))) {
+  if (
+    ["bool", "boolean", "bit"].some((type) => normalizedType.includes(type))
+  ) {
     return "boolean";
   }
 
