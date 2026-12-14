@@ -148,8 +148,8 @@ export function ReportConfigurationEditor({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="hd-section-title">Filtros públicos</h3>
-            <p className="text-sm text-[var(--hd-ink-muted)]">
+            <h3 className="rs-section-title">Filtros públicos</h3>
+            <p className="text-sm text-[var(--rs-ink-muted)]">
               Campos disponíveis na página pública do relatório.
             </p>
           </div>
@@ -176,14 +176,14 @@ export function ReportConfigurationEditor({
         </div>
 
         {parameters.length === 0 ? (
-          <div className="rounded-[var(--radius-surface)] border border-dashed border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-6 text-sm text-[var(--hd-ink-muted)]">
+          <div className="rounded-[var(--radius-surface)] border border-dashed border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-6 text-sm text-[var(--rs-ink-muted)]">
             Nenhum filtro público configurado.
           </div>
         ) : (
           <div className="space-y-3">
             {parameters.map((parameter, index) => (
               <div
-                className="rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white p-3"
+                className="rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white p-3"
                 key={`${parameter.name}-${index}`}
               >
                 <div className="grid gap-3 md:grid-cols-[1fr_1fr_11rem_auto]">
@@ -271,10 +271,10 @@ export function ReportConfigurationEditor({
                       value={parameter.defaultValue ?? ""}
                     />
                   </Field>
-                  <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-[var(--hd-ink)]">
+                  <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-[var(--rs-ink)]">
                     <input
                       checked={parameter.required}
-                      className="h-4 w-4 rounded border-[var(--hd-border-strong)] text-[var(--hd-orange)] focus:ring-[var(--hd-orange)]"
+                      className="h-4 w-4 rounded border-[var(--rs-border-strong)] text-[var(--rs-primary)] focus:ring-[var(--rs-primary)]"
                       onChange={(event) =>
                         setParameters((current) =>
                           current.map((item, itemIndex) =>
@@ -295,11 +295,11 @@ export function ReportConfigurationEditor({
         )}
       </div>
 
-      <div className="space-y-3 border-t border-[var(--hd-border)] pt-5">
+      <div className="space-y-3 border-t border-[var(--rs-border)] pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="hd-section-title">Apresentação de colunas</h3>
-            <p className="text-sm text-[var(--hd-ink-muted)]">
+            <h3 className="rs-section-title">Apresentação de colunas</h3>
+            <p className="text-sm text-[var(--rs-ink-muted)]">
               Rótulos e formatos aplicados às tabelas de prévia e públicas.
             </p>
           </div>
@@ -326,14 +326,14 @@ export function ReportConfigurationEditor({
         </div>
 
         {presentationRows.length === 0 ? (
-          <div className="rounded-[var(--radius-surface)] border border-dashed border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-6 text-sm text-[var(--hd-ink-muted)]">
+          <div className="rounded-[var(--radius-surface)] border border-dashed border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-6 text-sm text-[var(--rs-ink-muted)]">
             As colunas usam os nomes e tipos detectados automaticamente.
           </div>
         ) : (
           <div className="space-y-3">
             {presentationRows.map((row) => (
               <div
-                className="grid gap-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white p-3 md:grid-cols-[1fr_1fr_11rem_1fr_auto]"
+                className="grid gap-3 rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white p-3 md:grid-cols-[1fr_1fr_11rem_1fr_auto]"
                 key={row.key}
               >
                 <Field label="Coluna SQL" required>

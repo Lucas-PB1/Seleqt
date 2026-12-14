@@ -8,7 +8,8 @@ import {
 describe("data source validation", () => {
   it("accepts MySQL connection URLs", () => {
     const parsed = dataSourceCreateSchema.parse({
-      connectionUrl: "mysql://root:rootsecret@shared-mysql:3306/dna_development",
+      connectionUrl:
+        "mysql://root:rootsecret@shared-mysql:3306/dna_development",
       name: "DNA",
       type: "mysql",
     });

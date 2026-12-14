@@ -26,7 +26,6 @@ function profileFromSessionUser(
     id: sessionUser.id,
     email: sessionUser.email,
     name: sessionUser.name ?? undefined,
-    image: sessionUser.image ?? undefined,
     role: "admin",
     createdAt: timestamp,
     updatedAt: timestamp,

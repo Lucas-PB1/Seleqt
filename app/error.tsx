@@ -19,20 +19,20 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="hd-shell flex min-h-screen items-center justify-center px-4 py-12">
-      <section className="hd-card w-full max-w-md p-6 text-center">
+    <main className="rs-shell flex min-h-screen items-center justify-center px-4 py-12">
+      <section className="rs-card w-full max-w-md p-6 text-center">
         <Logo />
         <div className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-700">
           <TriangleAlert aria-hidden className="h-6 w-6" />
         </div>
-        <h1 className="mt-4 text-2xl font-semibold text-[var(--hd-ink)]">
+        <h1 className="mt-4 text-2xl font-semibold text-[var(--rs-ink)]">
           Algo deu errado
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
+        <p className="mt-2 text-sm leading-6 text-[var(--rs-ink-muted)]">
           Não foi possível concluir a operação. Tente novamente em instantes.
         </p>
         {error.digest ? (
-          <p className="mt-2 font-mono text-xs text-[var(--hd-ink-subtle)]">
+          <p className="mt-2 font-mono text-xs text-[var(--rs-ink-subtle)]">
             Código: {error.digest}
           </p>
         ) : null}

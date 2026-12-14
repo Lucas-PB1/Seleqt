@@ -10,12 +10,19 @@ import {
   MotionReveal,
   MotionStagger,
 } from "@/features/shared/components/motion";
+import { getUserRepository } from "@/features/users/server/user-repository";
+
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ registered?: string }>;
+  searchParams: Promise<{ setup?: string }>;
 }) {
+  if ((await getUserRepository().count()) === 0) {
+    redirect("/setup");
+  }
+
   const session = await auth();
 
   if (session?.user) {
@@ -23,18 +30,13 @@ export default async function LoginPage({
   }
 
   const query = await searchParams;
-  const firebasePublicReady = Boolean(
-    process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
-    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  );
 
   return (
-    <main className="hd-shell min-h-screen px-4 py-8">
+    <main className="rs-shell min-h-screen px-4 py-8">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <MotionReveal className="hidden lg:block">
-          <section className="relative overflow-hidden rounded-[var(--radius-surface)] bg-[var(--hd-ink)] p-8 text-white shadow-2xl">
-            <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--hd-orange)]/30 blur-3xl" />
+          <section className="relative overflow-hidden rounded-[var(--radius-surface)] bg-[var(--rs-ink)] p-8 text-white shadow-2xl">
+            <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--rs-primary)]/30 blur-3xl" />
             <div className="absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-black/25 to-transparent" />
 
             <div className="relative">
@@ -73,7 +75,7 @@ export default async function LoginPage({
                     <MotionItem key={item.label}>
                       <div className="rounded-[var(--radius-surface)] border border-white/10 bg-white/7 p-4">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-white/10 text-[var(--hd-orange)]">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-white/10 text-[var(--rs-primary)]">
                             <Icon aria-hidden className="h-5 w-5" />
                           </span>
                           <div>
@@ -95,22 +97,8 @@ export default async function LoginPage({
         </MotionReveal>
 
         <div className="mx-auto w-full max-w-md">
-          {query.registered === "1" ? (
-            <MotionReveal>
-              <p
-                className="mb-4 rounded-[var(--radius-surface)] border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm text-emerald-900"
-                role="status"
-              >
-                Conta criada com sucesso. Entre com o mesmo e-mail e senha
-                abaixo.
-              </p>
-            </MotionReveal>
-          ) : null}
           <MotionReveal delay={0.08}>
-            <LoginForm
-              googleEnabled={firebasePublicReady}
-              showRegisterLink={firebasePublicReady}
-            />
+            <LoginForm justConfigured={query.setup === "done"} />
           </MotionReveal>
         </div>
       </div>

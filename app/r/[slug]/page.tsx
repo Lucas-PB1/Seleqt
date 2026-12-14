@@ -137,10 +137,10 @@ function formatUpdatedAt(timeZone?: string) {
 
 function PublicShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="hd-shell flex min-h-screen flex-col">
-      <header className="border-b border-[var(--hd-border)] bg-white/80 backdrop-blur">
+    <div className="rs-shell flex min-h-screen flex-col">
+      <header className="border-b border-[var(--rs-border)] bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center px-4 py-3 sm:px-6">
-          <Link href="/" aria-label="Relatórios SQL — início">
+          <Link href="/" aria-label="Relato — início">
             <Logo size="sm" />
           </Link>
         </div>
@@ -148,8 +148,8 @@ function PublicShell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
-      <footer className="border-t border-[var(--hd-border)] py-5 text-center text-xs text-[var(--hd-ink-subtle)]">
-        Publicado com Relatórios SQL
+      <footer className="border-t border-[var(--rs-border)] py-5 text-center text-xs text-[var(--rs-ink-subtle)]">
+        Publicado com Relato
       </footer>
     </div>
   );

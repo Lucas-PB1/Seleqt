@@ -270,15 +270,15 @@ export function NewReportForm({
       </Field>
 
       <fieldset className="space-y-3">
-        <legend className="mb-2 text-sm font-semibold text-[var(--hd-ink)]">
+        <legend className="mb-2 text-sm font-semibold text-[var(--rs-ink)]">
           SQL
         </legend>
         <div
-          className="inline-flex rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white p-1"
+          className="inline-flex rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white p-1"
           role="radiogroup"
           aria-label="Origem do SQL"
         >
-          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--hd-ink-muted)] has-[:checked]:bg-[var(--hd-orange-soft)] has-[:checked]:text-[var(--hd-orange-ink)]">
+          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--rs-ink-muted)] has-[:checked]:bg-[var(--rs-primary-soft)] has-[:checked]:text-[var(--rs-primary-ink)]">
             <input
               checked={mode === "manual"}
               className="sr-only"
@@ -289,7 +289,7 @@ export function NewReportForm({
             />
             SQL manual
           </label>
-          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--hd-ink-muted)] has-[:checked]:bg-[var(--hd-orange-soft)] has-[:checked]:text-[var(--hd-orange-ink)]">
+          <label className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold text-[var(--rs-ink-muted)] has-[:checked]:bg-[var(--rs-primary-soft)] has-[:checked]:text-[var(--rs-primary-ink)]">
             <input
               checked={mode === "gemini"}
               className="sr-only"
@@ -303,7 +303,7 @@ export function NewReportForm({
         </div>
 
         {mode === "gemini" ? (
-          <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-4">
+          <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] p-4">
             <Field htmlFor="nr-prompt" label="Pedido em linguagem natural">
               <Textarea
                 className="min-h-24"
@@ -328,10 +328,10 @@ export function NewReportForm({
             {aiError ? <Alert tone="danger">{aiError}</Alert> : null}
             {assumptions.length > 0 ? (
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--hd-ink-muted)]">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--rs-ink-muted)]">
                   Premissas
                 </p>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--hd-ink-muted)]">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--rs-ink-muted)]">
                   {assumptions.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -362,11 +362,11 @@ export function NewReportForm({
         </Field>
 
         {parameterDefinitions.length > 0 ? (
-          <p className="text-xs text-[var(--hd-ink-muted)]">
+          <p className="text-xs text-[var(--rs-ink-muted)]">
             Filtros detectados no SQL:{" "}
             {parameterDefinitions.map((definition) => (
               <code
-                className="mr-1 rounded bg-[var(--hd-orange-soft)] px-1.5 py-0.5 text-[var(--hd-orange-ink)]"
+                className="mr-1 rounded bg-[var(--rs-primary-soft)] px-1.5 py-0.5 text-[var(--rs-primary-ink)]"
                 key={definition.name}
               >
                 :{definition.name}
@@ -376,7 +376,7 @@ export function NewReportForm({
           </p>
         ) : null}
 
-        <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-4">
+        <div className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] p-4">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               disabled={!canTestQuery || previewLoading}
@@ -395,7 +395,7 @@ export function NewReportForm({
                 Consulta válida — pode criar o relatório.
               </span>
             ) : (
-              <span className="text-sm text-[var(--hd-ink-muted)]">
+              <span className="text-sm text-[var(--rs-ink-muted)]">
                 Obrigatório executar com sucesso antes de gravar.
               </span>
             )}
@@ -421,7 +421,7 @@ export function NewReportForm({
             <Alert tone="warning">{aiError}</Alert>
           ) : null}
           {queryTestOk && previewResult ? (
-            <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white">
+            <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white">
               <ReportTable result={previewResult} />
             </div>
           ) : null}

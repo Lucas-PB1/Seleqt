@@ -9,7 +9,6 @@ export default async function proxy(request: NextRequest) {
   const isLoggedIn = Boolean(token);
   const isAdminPath = request.nextUrl.pathname.startsWith("/admin");
   const isLoginPath = request.nextUrl.pathname === "/login";
-  const isRegisterPath = request.nextUrl.pathname === "/register";
 
   if (isAdminPath && !isLoggedIn) {
     const loginUrl = new URL("/login", request.url);
@@ -17,7 +16,7 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if ((isLoginPath || isRegisterPath) && isLoggedIn) {
+  if (isLoginPath && isLoggedIn) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
@@ -25,5 +24,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login", "/register"],
+  matcher: ["/admin/:path*", "/login"],
 };

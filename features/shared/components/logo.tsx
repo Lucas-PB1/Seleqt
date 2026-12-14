@@ -1,11 +1,12 @@
 import { cn } from "@/features/shared/lib/class-names";
+import { brand } from "@/lib/brand";
 
 type LogoMarkProps = {
   className?: string;
   title?: string;
 };
 
-/** Marca: uma tabela de resultados com a barra de destaque (a linha publicada). */
+/** Marca: tres barras crescentes — o resultado de uma consulta virando relatorio. */
 export function LogoMark({ className, title }: LogoMarkProps) {
   return (
     <svg
@@ -17,45 +18,26 @@ export function LogoMark({ className, title }: LogoMarkProps) {
       xmlns="http://www.w3.org/2000/svg"
     >
       {title ? <title>{title}</title> : null}
-      <rect fill="#f37720" height="40" rx="10" width="40" />
+      <rect fill="#0f766e" height="40" rx="10" width="40" />
       <rect
         fill="#fff"
-        fillOpacity="0.18"
-        height="22"
-        rx="3"
-        width="24"
-        x="8"
-        y="9"
-      />
-      <rect fill="#fff" height="5" rx="1.5" width="24" x="8" y="9" />
-      <rect
-        fill="#fff"
-        fillOpacity="0.7"
-        height="2.5"
-        rx="1.25"
-        width="9"
-        x="11"
-        y="19"
+        fillOpacity="0.55"
+        height="9"
+        rx="2"
+        width="6.5"
+        x="9"
+        y="22"
       />
       <rect
         fill="#fff"
-        fillOpacity="0.7"
-        height="2.5"
-        rx="1.25"
-        width="7"
-        x="22"
-        y="19"
+        fillOpacity="0.8"
+        height="15"
+        rx="2"
+        width="6.5"
+        x="17.5"
+        y="16"
       />
-      <rect fill="#fff" height="2.5" rx="1.25" width="9" x="11" y="25" />
-      <rect fill="#fff" height="2.5" rx="1.25" width="7" x="22" y="25" />
-      <path
-        d="M30 28.5l3.5 3.5L38 26"
-        stroke="#1b2528"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2.6"
-        transform="translate(-2 1)"
-      />
+      <rect fill="#fff" height="21" rx="2" width="6.5" x="26" y="10" />
     </svg>
   );
 }
@@ -75,7 +57,7 @@ export function Logo({ className, tone = "light", size = "md" }: LogoProps) {
         size === "sm" && "text-base",
         size === "md" && "text-xl",
         size === "lg" && "text-2xl",
-        tone === "dark" ? "text-white" : "text-[var(--hd-ink)]",
+        tone === "dark" ? "text-white" : "text-[var(--rs-ink)]",
         className,
       )}
     >
@@ -86,9 +68,7 @@ export function Logo({ className, tone = "light", size = "md" }: LogoProps) {
           size === "lg" && "h-11 w-11",
         )}
       />
-      <span>
-        Relatórios<span className="text-[var(--hd-orange)]"> SQL</span>
-      </span>
+      <span>{brand.name}</span>
     </span>
   );
 }

@@ -1,112 +1,81 @@
-# Relatórios SQL
+# Relato
 
-Sistema seguro de **publicação de relatórios a partir de consultas SQL**. Você conecta fontes
-PostgreSQL, MySQL/MariaDB e SQL Server, valida as consultas e publica páginas responsivas de relatório, com login e painel
-administrativo.
+> Do SQL à página pública. Auto-hospedável, open source (AGPL-3.0).
 
-## O que faz
+Conecte seus bancos (PostgreSQL, MySQL/MariaDB, SQL Server), escreva uma consulta `SELECT`, valide e
+publique como uma página de relatório responsiva (`/r/<slug>`), com filtros, busca, gráfico e
+exportação CSV. Tudo roda em um único container, com dados em SQLite e login local.
 
-- **Fontes de dados:** cadastro de conexões PostgreSQL, MySQL/MariaDB e SQL Server (somente leitura), com provedores prontos (Supabase, Neon, Aurora, Azure SQL…).
-- **Relatórios:** escreva a consulta SQL, valide e publique em uma página própria (`/r/<slug>`).
-- **Página pública:** filtros por parâmetro, busca e ordenação na tabela, scroll infinito, copiar link e **exportar CSV** (`/api/public/reports/<slug>/export`).
-- **Duplicar relatório:** cria um rascunho privado a partir de outro.
-- **Assistente de IA:** apoio para montar a consulta e os filtros.
-- **Painel admin:** gerencia fontes, relatórios e usuários.
+> **Nome provisório.** O nome e a marca ainda serão definidos; ficam centralizados em `lib/brand.ts`.
+
+![Relatório público](docs/screenshots/relatorio.png)
+
+<p>
+  <img src="docs/screenshots/relatorio-grafico.png" alt="Visão em gráfico" width="49%">
+  <img src="docs/screenshots/relatorio-mobile.png" alt="Versão mobile" width="22%">
+  <img src="docs/screenshots/admin.png" alt="Painel administrativo" width="49%">
+</p>
+
+## Instalação rápida (Docker)
+
+```bash
+git clone https://github.com/Lucas-PB1/RelatoriosSQL.git relato && cd relato
+cp .env.example .env        # opcional: ajuste AUTH_URL, GEMINI_API_KEY…
+docker compose up -d
+```
+
+Abra <http://localhost:3000>: na primeira vez o app pede para **criar o administrador** (`/setup`).
+Os dados ficam no volume `relato-data` (`/data/app.db`). **Faça backup desse volume**: ele também
+guarda o segredo que cifra as strings de conexão.
+
+Para experimentar com bancos de exemplo:
+
+```bash
+docker compose --profile demo up -d
+pnpm db:populate    # carrega dados de exemplo
+# fonte de dados: postgres://relatorios_readonly:readonly_pass@demo-vendas:5432/relatorios_test
+```
+
+## Funcionalidades
+
+- **Fontes de dados** somente leitura: PostgreSQL, MySQL/MariaDB, SQL Server, com presets (Supabase, Neon, Aurora, Azure SQL…).
+- **Relatórios** em SQL com parâmetros `:nome` detectados automaticamente.
+- **Página pública** com filtros, busca, ordenação, gráfico de barras, cópia de link e **CSV**.
+- **Assistente de IA** (opcional, Gemini) para escrever e corrigir consultas.
+- **Usuários locais** gerenciados em `/admin/users`; sem dependência de serviços externos.
+- Layout pensado para celular.
+
+## Configuração
+
+| Variável                          | Padrão                    | Descrição                                                                  |
+| --------------------------------- | ------------------------- | -------------------------------------------------------------------------- |
+| `AUTH_SECRET`                     | gerado e salvo em `/data` | Assina sessões e cifra as conexões. Não troque depois de cadastrar fontes. |
+| `AUTH_URL`                        | `http://localhost:3000`   | URL pública (use HTTPS em produção).                                       |
+| `NEXT_PUBLIC_SITE_URL`            | igual                     | Links e imagem de compartilhamento.                                        |
+| `DATABASE_PATH`                   | `/data/app.db` (Docker)   | Arquivo SQLite.                                                            |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | vazio                     | Habilita a IA.                                                             |
 
 ## Segurança
 
-- Só `SELECT`/`WITH` somente leitura, com timeout por consulta (Postgres, MySQL e SQL Server).
-- Em **produção**, defina `ADMIN_EMAIL_ALLOWLIST`: com a lista vazia ninguém vira admin
-  (fora de produção a lista vazia libera qualquer login, para facilitar o desenvolvimento).
+Só `SELECT`/`WITH`, com validador por tokenização e timeout por consulta. **Use sempre um usuário
+de banco somente leitura.** Detalhes e como reportar falhas: [SECURITY.md](SECURITY.md).
 
-## Tecnologia
+## Desenvolvimento
 
-Next.js, React, Tailwind CSS, NextAuth com Firebase Auth, Postgres e MySQL, Docker (bases de teste) e
-Vitest.
-
-## Como rodar
-
-Requer Node.js, [pnpm](https://pnpm.io/) e Docker.
+Node.js 22.13+ (recomendado 24) e pnpm 10.
 
 ```bash
 pnpm install
-pnpm db:up           # sobe as bases Postgres de teste
-pnpm db:populate     # carrega os dados de exemplo
-pnpm dev             # http://localhost:3000
+cp .env.example .env.local   # defina AUTH_SECRET
+pnpm dev
+pnpm exec tsc --noEmit && pnpm lint && pnpm test
 ```
 
-## Deploy (Vercel)
+Veja [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) e
+[docs/identidade-visual.md](docs/identidade-visual.md).
 
-Projeto `relatorios-sql`, ligado a este repositório (branch `main` = produção). Variáveis:
+## Licença
 
-| Variável | Obrigatória | Observação |
-| --- | --- | --- |
-| `AUTH_SECRET` | sim | também cifra as URLs das fontes de dados |
-| `AUTH_TRUST_HOST` | sim | `true` |
-| `ADMIN_EMAIL_ALLOWLIST` | sim | e-mails admin, separados por vírgula |
-| `FIREBASE_*`, `NEXT_PUBLIC_FIREBASE_*` | sim | Auth + Firestore; sem Firestore os dados ficam só na memória do servidor e somem |
-| `GEMINI_API_KEY` | opcional | habilita a IA |
-| `POSTGRES_CONNECTION_*` | opcional | conexões referenciadas por `connectionRef` |
-
-## Documentação de planejamento
-
-- [docs/planejamento/README.md](./docs/planejamento/README.md) — roadmap em fases (login → bancos → SQL → landing → Gemini)
-- [docs/identidade-visual.md](./docs/identidade-visual.md) — logo, cores, tipografia e padrões de UI
-- [docs/planejamento/diretrizes.md](./docs/planejamento/diretrizes.md) — Firebase (Google + e-mail/senha, Storage/avatar), Clean Code, DRY, SOLID, feature pattern, ESLint/Prettier/Trivago
-
-Qualidade: `pnpm lint`, `pnpm format` / `pnpm format:check`, `pnpm test` / `pnpm test:coverage`.
-
-## Banco Postgres local para testes
-
-Suba a base seedada:
-
-```bash
-docker compose up -d postgres
-```
-
-A aplicação usa o `connectionRef` `FINANCEIRO`, resolvido em `.env.local`:
-
-```txt
-POSTGRES_CONNECTION_FINANCEIRO=postgres://relatorios_readonly:readonly_pass@localhost:54329/relatorios_test
-```
-
-Para testar o admin localmente sem Firebase, `.env.local` pode habilitar:
-
-```txt
-DEV_AUTH_ENABLED=true
-DEV_AUTH_EMAIL=admin@example.com
-DEV_AUTH_PASSWORD=admin123
-ADMIN_EMAIL_ALLOWLIST=admin@example.com
-```
-
-Em producao, o login Google tambem passa pelo Firebase Auth: configure as
-variaveis `NEXT_PUBLIC_FIREBASE_*` para o popup no browser e `FIREBASE_*` /
-`GOOGLE_APPLICATION_CREDENTIALS` para o Firebase Admin validar o ID token no
-backend antes de criar a sessao NextAuth.
-
-Exemplo de SQL para criar um relatório:
-
-```sql
-select
-  c.nome as cliente,
-  v.nome as vendedor,
-  p.status,
-  p.total,
-  p.emitido_em
-from pedidos p
-join clientes c on c.id = p.cliente_id
-join vendedores v on v.id = p.vendedor_id
-order by p.emitido_em desc
-```
-
-Verificar status:
-
-```bash
-docker compose ps
-```
-
-Parar:
-
-```bash
-docker compose down
-```
+[GNU AGPL-3.0](LICENSE). Você pode usar, modificar e até cobrar por serviços com o Relato, mas
+quem distribuir ou oferecer uma versão modificada como serviço de rede deve disponibilizar o
+código-fonte sob a mesma licença. A AGPL **não** proíbe a venda.

@@ -18,13 +18,13 @@ export function ConfirmSubmitButton({
   return (
     <button
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2",
+        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-focus)] focus-visible:ring-offset-2",
         variant === "primary" &&
-          "bg-[var(--hd-orange)] text-white shadow-sm hover:bg-[var(--hd-orange-strong)]",
+          "bg-[var(--rs-primary)] text-white shadow-sm hover:bg-[var(--rs-primary-strong)]",
         variant === "secondary" &&
-          "border border-[var(--hd-border)] bg-white text-[var(--hd-ink)] hover:bg-[var(--hd-surface-muted)]",
+          "border border-[var(--rs-border)] bg-white text-[var(--rs-ink)] hover:bg-[var(--rs-surface-muted)]",
         variant === "ghost" &&
-          "text-[var(--hd-ink-muted)] hover:bg-[var(--hd-surface-muted)] hover:text-[var(--hd-ink)]",
+          "text-[var(--rs-ink-muted)] hover:bg-[var(--rs-surface-muted)] hover:text-[var(--rs-ink)]",
         variant === "danger" &&
           "border border-red-200 bg-white text-red-700 hover:bg-red-50",
       )}

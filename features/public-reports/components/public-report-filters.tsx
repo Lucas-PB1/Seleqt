@@ -80,8 +80,8 @@ export function PublicReportFilters({
   }
 
   return (
-    <section className="hd-card p-4 sm:p-5">
-      <h2 className="hd-section-title">Filtros</h2>
+    <section className="rs-card p-4 sm:p-5">
+      <h2 className="rs-section-title">Filtros</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {definitions.map((def) => {
           const id = `filter-${def.name}`;

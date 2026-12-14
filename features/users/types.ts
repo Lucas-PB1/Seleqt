@@ -4,17 +4,14 @@ export type UserProfile = {
   id: string;
   email: string;
   name?: string;
-  image?: string;
   role: UserRole;
-  avatarStoragePath?: string;
   createdAt: string;
   updatedAt: string;
 };
 
-export type UpsertUserProfileInput = {
-  id: string;
+export type CreateUserInput = {
   email: string;
   name?: string;
-  image?: string;
   role: UserRole;
+  passwordHash: string;
 };

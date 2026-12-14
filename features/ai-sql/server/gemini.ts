@@ -87,7 +87,11 @@ function isRetryableGeminiHttpStatus(status: number, body?: GeminiErrorBody) {
     return true;
   }
   const s = body?.error?.status;
-  return s === "UNAVAILABLE" || s === "RESOURCE_EXHAUSTED" || s === "DEADLINE_EXCEEDED";
+  return (
+    s === "UNAVAILABLE" ||
+    s === "RESOURCE_EXHAUSTED" ||
+    s === "DEADLINE_EXCEEDED"
+  );
 }
 
 function delay(ms: number) {

@@ -1,8 +1,21 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Relatórios SQL — do SQL à página pública";
+import { brand } from "@/lib/brand";
+
+export const alt = `${brand.name} — ${brand.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+const bar = (height: number, opacity: number) => (
+  <div
+    style={{
+      width: 14,
+      height,
+      borderRadius: 4,
+      background: `rgba(255,255,255,${opacity})`,
+    }}
+  />
+);
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -14,7 +27,7 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "#1b2528",
+        background: "#0f1b24",
         color: "white",
         fontFamily: "sans-serif",
       }}
@@ -25,55 +38,25 @@ export default function OpenGraphImage() {
             width: 88,
             height: 88,
             borderRadius: 22,
-            background: "#f37720",
+            background: "#0f766e",
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-end",
             justifyContent: "center",
-            fontSize: 52,
-            fontWeight: 800,
+            gap: 7,
+            paddingBottom: 22,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              width: 48,
-            }}
-          >
-            <div style={{ height: 10, borderRadius: 3, background: "white" }} />
-            <div
-              style={{
-                height: 6,
-                width: "70%",
-                borderRadius: 3,
-                background: "rgba(255,255,255,0.7)",
-              }}
-            />
-            <div
-              style={{
-                height: 6,
-                width: "90%",
-                borderRadius: 3,
-                background: "white",
-              }}
-            />
-          </div>
+          {bar(20, 0.55)}
+          {bar(34, 0.8)}
+          {bar(46, 1)}
         </div>
-        <div style={{ fontSize: 48, fontWeight: 800, display: "flex" }}>
-          Relatórios{" "}
-          <span style={{ color: "#f37720", marginLeft: 12 }}>SQL</span>
+        <div style={{ fontSize: 52, fontWeight: 800, display: "flex" }}>
+          {brand.name}
         </div>
       </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 20,
-        }}
-      >
-        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>
-          Do SQL à página pública.
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05 }}>
+          {brand.tagline}
         </div>
         <div style={{ fontSize: 32, color: "rgba(255,255,255,0.65)" }}>
           Filtros, gráficos e CSV · PostgreSQL, MySQL e SQL Server

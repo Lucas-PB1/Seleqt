@@ -4,20 +4,21 @@ import Credentials from "next-auth/providers/credentials";
 
 import { z } from "zod";
 
-import { verifyFirebaseGoogleIdToken } from "@/features/auth/server/firebase-google";
-import { verifyFirebasePasswordCredentials } from "@/features/auth/server/firebase-password";
-import { ensureAdminProfile } from "@/features/auth/server/profiles";
+import { verifyPassword } from "@/features/auth/server/password";
 import { getUserRepository } from "@/features/users/server/user-repository";
-import { pickAppErrorPayload } from "@/features/shared/lib/app-error";
+import {
+  badRequest,
+  pickAppErrorPayload,
+} from "@/features/shared/lib/app-error";
 
 const credentialsSchema = z.object({
   email: z.email().trim().toLowerCase(),
   password: z.string().min(1),
 });
 
-const firebaseGoogleSchema = z.object({
-  idToken: z.string().min(20),
-});
+/** Hash válido de uma senha qualquer, usado quando o e-mail não existe. */
+const DUMMY_HASH =
+  "scrypt$00000000000000000000000000000000$" + "0".repeat(128);
 
 const providers = [
   Credentials({
@@ -34,52 +35,22 @@ const providers = [
         return null;
       }
 
-      const firebaseUser = await verifyFirebasePasswordCredentials(
-        parsed.data.email,
+      const found = await getUserRepository().getAuthByEmail(parsed.data.email);
+
+      /** Sempre faz a verificação, mesmo sem usuário, para não revelar quais e-mails existem pelo tempo de resposta. */
+      const valid = await verifyPassword(
         parsed.data.password,
+        found?.passwordHash ?? DUMMY_HASH,
       );
-      const profile = await ensureAdminProfile({
-        id: firebaseUser.uid,
-        email: firebaseUser.email,
-        name: firebaseUser.displayName,
-      });
 
-      return {
-        id: profile.id,
-        email: profile.email,
-        name: profile.name,
-        image: profile.image,
-      };
-    },
-  }),
-  Credentials({
-    id: "firebase-google",
-    name: "Google via Firebase",
-    credentials: {
-      idToken: { label: "Firebase ID token", type: "text" },
-    },
-    async authorize(credentials) {
-      const parsed = firebaseGoogleSchema.safeParse(credentials);
-
-      if (!parsed.success) {
-        return null;
+      if (!found || !valid) {
+        throw badRequest("E-mail ou senha invalidos.");
       }
 
-      const firebaseUser = await verifyFirebaseGoogleIdToken(
-        parsed.data.idToken,
-      );
-      const profile = await ensureAdminProfile({
-        id: firebaseUser.uid,
-        email: firebaseUser.email,
-        name: firebaseUser.displayName,
-        image: firebaseUser.photoURL,
-      });
-
       return {
-        id: profile.id,
-        email: profile.email,
-        name: profile.name,
-        image: profile.image,
+        id: found.user.id,
+        email: found.user.email,
+        name: found.user.name,
       };
     },
   }),

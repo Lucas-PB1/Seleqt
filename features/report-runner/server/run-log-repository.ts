@@ -2,7 +2,7 @@ import "server-only";
 
 import { nowIso } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
-import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
+import { documents } from "@/features/shared/server/database";
 
 export type ReportRunLog = {
   id: string;
@@ -15,7 +15,8 @@ export type ReportRunLog = {
   createdAt: string;
 };
 
-const memoryRunLogs: ReportRunLog[] = [];
+const COLLECTION = "reportRuns";
+const RETENTION_DAYS = 90;
 
 export async function logReportRun(
   input: Omit<ReportRunLog, "id" | "createdAt">,
@@ -25,12 +26,11 @@ export async function logReportRun(
     ...input,
     createdAt: nowIso(),
   };
-  const firestore = getOptionalFirestore();
 
-  if (firestore) {
-    await firestore.collection("reportRuns").doc(log.id).set(log);
-    return;
+  documents.put(COLLECTION, log.id, log);
+
+  /** Mantem a tabela enxuta sem depender de um job agendado. */
+  if (Math.random() < 0.01) {
+    documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
   }
-
-  memoryRunLogs.push(log);
 }

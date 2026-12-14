@@ -37,10 +37,10 @@ export default async function ReportsPage() {
         title="SQL revisado"
       />
 
-      <section className="hd-card overflow-hidden">
-        <div className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-5 py-4">
-          <h2 className="hd-section-title">Novo relatório</h2>
-          <p className="mt-1 text-sm text-[var(--hd-ink-muted)]">
+      <section className="rs-card overflow-hidden">
+        <div className="border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-5 py-4">
+          <h2 className="rs-section-title">Novo relatório</h2>
+          <p className="mt-1 text-sm text-[var(--rs-ink-muted)]">
             Use SQL manual ou uma sugestão do Gemini, valide a consulta e salve
             como rascunho.
           </p>
@@ -53,13 +53,13 @@ export default async function ReportsPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="hd-section-title">Cadastrados</h2>
-            <p className="text-sm text-[var(--hd-ink-muted)]">
+            <h2 className="rs-section-title">Cadastrados</h2>
+            <p className="text-sm text-[var(--rs-ink-muted)]">
               {reports.length} relatório(s) no ambiente.
             </p>
           </div>
           <Link
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-4 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-4 text-sm font-semibold text-[var(--rs-ink)] transition hover:bg-[var(--rs-surface-muted)]"
             href="/admin/reports/ver"
           >
             <BarChart3 aria-hidden className="h-4 w-4" />
@@ -69,7 +69,7 @@ export default async function ReportsPage() {
         {reports.length === 0 ? (
           <EmptyState
             action={
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--hd-orange)]">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--rs-primary)]">
                 <Plus aria-hidden className="h-4 w-4" />
                 Use o formulário acima
               </span>
@@ -87,12 +87,12 @@ export default async function ReportsPage() {
                 render: (report) => (
                   <div>
                     <Link
-                      className="font-semibold text-[var(--hd-ink)] hover:text-[var(--hd-orange)]"
+                      className="font-semibold text-[var(--rs-ink)] hover:text-[var(--rs-primary)]"
                       href={`/admin/reports/${report.id}`}
                     >
                       {report.name}
                     </Link>
-                    <p className="mt-1 text-xs text-[var(--hd-ink-muted)]">
+                    <p className="mt-1 text-xs text-[var(--rs-ink-muted)]">
                       {report.publicSlug
                         ? `/r/${report.publicSlug}`
                         : "Sem slug público"}
@@ -128,7 +128,7 @@ export default async function ReportsPage() {
                 render: (report) => (
                   <div className="flex justify-end gap-2">
                     <Link
-                      className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                      className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-3 text-sm font-semibold text-[var(--rs-ink)] transition hover:bg-[var(--rs-surface-muted)]"
                       href={`/admin/reports/${report.id}`}
                     >
                       Editar
@@ -143,7 +143,7 @@ export default async function ReportsPage() {
                         />
                         <a
                           aria-label={`Abrir página pública de ${report.name}`}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-3 text-sm font-semibold text-[var(--rs-ink)] transition hover:bg-[var(--rs-surface-muted)]"
                           href={`/r/${report.publicSlug}`}
                           rel="noreferrer"
                           target="_blank"
@@ -156,7 +156,7 @@ export default async function ReportsPage() {
                     <form action={duplicateReportAction}>
                       <input name="id" type="hidden" value={report.id} />
                       <button
-                        className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-3 text-sm font-semibold text-[var(--rs-ink)] transition hover:bg-[var(--rs-surface-muted)]"
                         type="submit"
                       >
                         <Copy aria-hidden className="h-4 w-4" />

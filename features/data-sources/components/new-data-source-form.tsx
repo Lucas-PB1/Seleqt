@@ -167,7 +167,7 @@ export function NewDataSourceForm() {
             {pending ? "A testar…" : "Testar conexão e carregar schema"}
           </Button>
           {durationMs !== null ? (
-            <span className="text-sm text-[var(--hd-ink-muted)]">
+            <span className="text-sm text-[var(--rs-ink-muted)]">
               Conexão OK em {durationMs} ms
               {schemaVersion ? (
                 <>
@@ -188,7 +188,7 @@ export function NewDataSourceForm() {
           <div className="md:col-span-2">
             <Field htmlFor="new-ds-schema-preview" label="Schema">
               <Textarea
-                className="min-h-40 bg-[var(--hd-surface-muted)] font-mono text-xs"
+                className="min-h-40 bg-[var(--rs-surface-muted)] font-mono text-xs"
                 id="new-ds-schema-preview"
                 readOnly
                 rows={12}
@@ -202,7 +202,7 @@ export function NewDataSourceForm() {
             Salvar fonte
           </Button>
           {!verified ? (
-            <p className="mt-2 text-xs text-[var(--hd-ink-muted)]">
+            <p className="mt-2 text-xs text-[var(--rs-ink-muted)]">
               Só pode gravar depois de{" "}
               <strong>Testar conexão e carregar schema</strong> com sucesso. No
               servidor a conexão é validada outra vez ao salvar.

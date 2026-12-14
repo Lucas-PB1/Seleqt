@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
+import { brand } from "@/lib/brand";
+
 const description =
   "Transforme consultas SQL em relatórios públicos com filtros, gráficos e exportação CSV. PostgreSQL, MySQL e SQL Server.";
 
@@ -11,15 +13,15 @@ export const siteMetadata: Metadata = {
         : "http://localhost:3000"),
   ),
   title: {
-    default: "Relatórios SQL",
-    template: "%s · Relatórios SQL",
+    default: brand.name,
+    template: `%s · ${brand.name}`,
   },
   description,
-  applicationName: "Relatórios SQL",
+  applicationName: brand.name,
   openGraph: {
-    title: "Relatórios SQL",
+    title: brand.name,
     description,
-    siteName: "Relatórios SQL",
+    siteName: brand.name,
     locale: "pt_BR",
     type: "website",
   },
@@ -27,7 +29,7 @@ export const siteMetadata: Metadata = {
 };
 
 export const siteViewport: Viewport = {
-  themeColor: "#f37720",
+  themeColor: "#0f766e",
   width: "device-width",
   initialScale: 1,
 };

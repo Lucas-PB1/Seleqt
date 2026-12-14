@@ -7,7 +7,7 @@ import { cn } from "@/features/shared/lib/class-names";
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hd-focus)] focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-focus)] focus-visible:ring-offset-2";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
@@ -30,11 +30,11 @@ export function Button({
         focusRing,
         size === "sm" ? "h-9 px-3 text-sm" : "h-10 px-4 text-sm",
         variant === "primary" &&
-          "bg-[var(--hd-orange)] text-white shadow-sm hover:bg-[var(--hd-orange-strong)]",
+          "bg-[var(--rs-primary)] text-white shadow-sm hover:bg-[var(--rs-primary-strong)]",
         variant === "secondary" &&
-          "border border-[var(--hd-border)] bg-white text-[var(--hd-ink)] hover:bg-[var(--hd-surface-muted)]",
+          "border border-[var(--rs-border)] bg-white text-[var(--rs-ink)] hover:bg-[var(--rs-surface-muted)]",
         variant === "ghost" &&
-          "text-[var(--hd-ink-muted)] hover:bg-[var(--hd-surface-muted)] hover:text-[var(--hd-ink)]",
+          "text-[var(--rs-ink-muted)] hover:bg-[var(--rs-surface-muted)] hover:text-[var(--rs-ink)]",
         variant === "danger" &&
           "border border-red-200 bg-white text-red-700 hover:bg-red-50",
         className,
@@ -68,11 +68,11 @@ export function LinkButton({
         focusRing,
         size === "sm" ? "h-9 px-3 text-sm" : "h-10 px-4 text-sm",
         variant === "primary" &&
-          "bg-[var(--hd-orange)] text-white shadow-sm hover:bg-[var(--hd-orange-strong)]",
+          "bg-[var(--rs-primary)] text-white shadow-sm hover:bg-[var(--rs-primary-strong)]",
         variant === "secondary" &&
-          "border border-[var(--hd-border)] bg-white text-[var(--hd-ink)] hover:bg-[var(--hd-surface-muted)]",
+          "border border-[var(--rs-border)] bg-white text-[var(--rs-ink)] hover:bg-[var(--rs-surface-muted)]",
         variant === "ghost" &&
-          "text-[var(--hd-ink-muted)] hover:bg-[var(--hd-surface-muted)] hover:text-[var(--hd-ink)]",
+          "text-[var(--rs-ink-muted)] hover:bg-[var(--rs-surface-muted)] hover:text-[var(--rs-ink)]",
         variant === "danger" &&
           "border border-red-200 bg-white text-red-700 hover:bg-red-50",
         className,
@@ -107,15 +107,15 @@ export function Field({
   return (
     <div className={cn("min-w-0 space-y-1.5", className)}>
       <label
-        className="block text-sm font-semibold text-[var(--hd-ink)]"
+        className="block text-sm font-semibold text-[var(--rs-ink)]"
         htmlFor={htmlFor}
       >
         {label}
-        {required ? <span className="text-[var(--hd-orange)]"> *</span> : null}
+        {required ? <span className="text-[var(--rs-primary)]"> *</span> : null}
       </label>
       {children}
       {hint ? (
-        <p className="text-xs leading-relaxed text-[var(--hd-ink-muted)]">
+        <p className="text-xs leading-relaxed text-[var(--rs-ink-muted)]">
           {hint}
         </p>
       ) : null}
@@ -129,13 +129,13 @@ export function Field({
 }
 
 export const inputClassName = cn(
-  "h-10 w-full rounded-[var(--radius-control)] border border-[var(--hd-border-strong)] bg-white px-3 text-sm text-[var(--hd-ink)] transition placeholder:text-[var(--hd-ink-subtle)]",
-  "focus:border-[var(--hd-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--hd-orange-soft)]",
+  "h-10 w-full rounded-[var(--radius-control)] border border-[var(--rs-border-strong)] bg-white px-3 text-sm text-[var(--rs-ink)] transition placeholder:text-[var(--rs-ink-subtle)]",
+  "focus:border-[var(--rs-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--rs-primary-soft)]",
 );
 
 export const textAreaClassName = cn(
-  "w-full rounded-[var(--radius-control)] border border-[var(--hd-border-strong)] bg-white px-3 py-2 text-sm text-[var(--hd-ink)] transition placeholder:text-[var(--hd-ink-subtle)]",
-  "focus:border-[var(--hd-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--hd-orange-soft)]",
+  "w-full rounded-[var(--radius-control)] border border-[var(--rs-border-strong)] bg-white px-3 py-2 text-sm text-[var(--rs-ink)] transition placeholder:text-[var(--rs-ink-subtle)]",
+  "focus:border-[var(--rs-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--rs-primary-soft)]",
 );
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
@@ -166,12 +166,12 @@ export function Badge({ children, tone = "neutral", className }: BadgeProps) {
       className={cn(
         "inline-flex h-7 items-center rounded-full px-2.5 text-xs font-semibold",
         tone === "neutral" &&
-          "bg-[var(--hd-surface-muted)] text-[var(--hd-ink-muted)]",
+          "bg-[var(--rs-surface-muted)] text-[var(--rs-ink-muted)]",
         tone === "success" && "bg-emerald-50 text-emerald-800",
         tone === "warning" && "bg-amber-50 text-amber-800",
         tone === "danger" && "bg-red-50 text-red-700",
         tone === "brand" &&
-          "bg-[var(--hd-orange-soft)] text-[var(--hd-orange-ink)]",
+          "bg-[var(--rs-primary-soft)] text-[var(--rs-primary-ink)]",
         className,
       )}
     >
@@ -227,15 +227,15 @@ export function EmptyState({
   icon: IconComponent,
 }: EmptyStateProps) {
   return (
-    <div className="flex min-h-44 flex-col items-center justify-center rounded-[var(--radius-surface)] border border-dashed border-[var(--hd-border)] bg-white px-6 py-10 text-center">
+    <div className="flex min-h-44 flex-col items-center justify-center rounded-[var(--radius-surface)] border border-dashed border-[var(--rs-border)] bg-white px-6 py-10 text-center">
       {IconComponent ? (
-        <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--hd-orange-soft)] text-[var(--hd-orange)]">
+        <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--rs-primary-soft)] text-[var(--rs-primary)]">
           <IconComponent aria-hidden className="h-5 w-5" />
         </span>
       ) : null}
-      <p className="text-base font-semibold text-[var(--hd-ink)]">{title}</p>
+      <p className="text-base font-semibold text-[var(--rs-ink)]">{title}</p>
       {description ? (
-        <p className="mt-1 max-w-md text-sm leading-6 text-[var(--hd-ink-muted)]">
+        <p className="mt-1 max-w-md text-sm leading-6 text-[var(--rs-ink-muted)]">
           {description}
         </p>
       ) : null}
@@ -261,15 +261,15 @@ export function PageHeader({
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rs-primary)]">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--hd-ink)]">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--rs-ink)]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--rs-ink-muted)]">
             {description}
           </p>
         ) : null}
@@ -291,7 +291,7 @@ export function CommandBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white p-4 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-3 rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white p-4 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
@@ -310,7 +310,7 @@ export function DataToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5",
+        "flex flex-col gap-3 border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5",
         className,
       )}
     >
@@ -345,13 +345,13 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white",
+        "overflow-hidden rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white",
         className,
       )}
     >
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse text-left text-sm">
-          <thead className="bg-[var(--hd-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--hd-ink-muted)]">
+          <thead className="bg-[var(--rs-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--rs-ink-muted)]">
             <tr>
               {columns.map((column) => (
                 <th
@@ -368,11 +368,11 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--hd-border)]">
+          <tbody className="divide-y divide-[var(--rs-border)]">
             {rows.length === 0 ? (
               <tr>
                 <td
-                  className="px-4 py-8 text-center text-[var(--hd-ink-muted)]"
+                  className="px-4 py-8 text-center text-[var(--rs-ink-muted)]"
                   colSpan={columns.length}
                 >
                   {empty ?? "Nenhum registro encontrado."}
@@ -381,13 +381,13 @@ export function DataTable<T>({
             ) : (
               rows.map((row) => (
                 <tr
-                  className="hover:bg-[var(--hd-surface-muted)]"
+                  className="hover:bg-[var(--rs-surface-muted)]"
                   key={getRowKey(row)}
                 >
                   {columns.map((column) => (
                     <td
                       className={cn(
-                        "px-4 py-3 align-middle text-[var(--hd-ink)]",
+                        "px-4 py-3 align-middle text-[var(--rs-ink)]",
                         column.align === "right" && "text-right",
                         column.align === "center" && "text-center",
                         column.className,
@@ -409,7 +409,7 @@ export function DataTable<T>({
 
 export function LoadingState({ label = "Carregando" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-[var(--hd-ink-muted)]">
+    <span className="inline-flex items-center gap-2 text-sm text-[var(--rs-ink-muted)]">
       <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
       {label}
     </span>
@@ -423,7 +423,7 @@ export function SearchInput(
     <div className="relative">
       <Search
         aria-hidden
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hd-ink-subtle)]"
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--rs-ink-subtle)]"
       />
       <input
         {...props}

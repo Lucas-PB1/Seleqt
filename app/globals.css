@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --hd-orange: #f37720;
-  --hd-orange-strong: #d95f0d;
-  --hd-orange-soft: #fff0e6;
-  --hd-orange-ink: #8d3500;
-  --hd-gray: #738185;
-  --hd-ink: #1b2528;
-  --hd-ink-muted: #5d6a6e;
-  --hd-ink-subtle: #8c999d;
-  --hd-border: #d9e0e2;
-  --hd-border-strong: #b8c2c6;
-  --hd-surface: #ffffff;
-  --hd-surface-muted: #f5f7f8;
-  --hd-page: #eef2f3;
-  --hd-focus: #f37720;
+  --rs-primary: #0f766e;
+  --rs-primary-strong: #115e59;
+  --rs-primary-soft: #e6f6f3;
+  --rs-primary-ink: #0b4a45;
+  --rs-gray: #6b7a86;
+  --rs-ink: #0f1b24;
+  --rs-ink-muted: #55636d;
+  --rs-ink-subtle: #8794a0;
+  --rs-border: #dbe3e8;
+  --rs-border-strong: #b9c5cd;
+  --rs-surface: #ffffff;
+  --rs-surface-muted: #f6f9fa;
+  --rs-page: #f3f6f8;
+  --rs-focus: #0f766e;
   --radius-surface: 8px;
   --radius-control: 6px;
-  --background: var(--hd-page);
-  --foreground: var(--hd-ink);
+  --background: var(--rs-page);
+  --foreground: var(--rs-ink);
   --app-font-sans:
     "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -40,8 +40,8 @@ body {
 }
 
 ::selection {
-  background: var(--hd-orange-soft);
-  color: var(--hd-orange-ink);
+  background: var(--rs-primary-soft);
+  color: var(--rs-primary-ink);
 }
 
 a {
@@ -62,52 +62,52 @@ samp {
   font-family: var(--app-font-mono);
 }
 
-.hd-shell {
+.rs-shell {
   background:
     radial-gradient(
       circle at 8% 0%,
-      rgba(243, 119, 32, 0.12),
+      rgba(15, 118, 110, 0.12),
       transparent 28rem
     ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.86), transparent 22rem),
-    var(--hd-page);
+    var(--rs-page);
 }
 
-.hd-card {
-  border: 1px solid var(--hd-border);
+.rs-card {
+  border: 1px solid var(--rs-border);
   border-radius: var(--radius-surface);
-  background: var(--hd-surface);
-  box-shadow: 0 1px 2px rgba(27, 37, 40, 0.04);
+  background: var(--rs-surface);
+  box-shadow: 0 1px 2px rgba(15, 27, 36, 0.04);
 }
 
-.hd-section-title {
-  color: var(--hd-ink);
+.rs-section-title {
+  color: var(--rs-ink);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.5;
 }
 
-.hd-muted {
-  color: var(--hd-ink-muted);
+.rs-muted {
+  color: var(--rs-ink-muted);
 }
 
-.hd-logo {
+.rs-logo {
   height: auto;
   max-width: 100%;
   object-fit: contain;
 }
 
-.hd-glass {
+.rs-glass {
   border: 1px solid rgba(255, 255, 255, 0.58);
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 18px 48px rgba(27, 37, 40, 0.1);
+  box-shadow: 0 18px 48px rgba(15, 27, 36, 0.1);
   backdrop-filter: blur(18px);
 }
 
-.hd-hero-grid {
+.rs-hero-grid {
   background-image:
-    linear-gradient(rgba(115, 129, 133, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(115, 129, 133, 0.12) 1px, transparent 1px);
+    linear-gradient(rgba(107, 122, 134, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 122, 134, 0.12) 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: linear-gradient(180deg, black, transparent 76%);
 }

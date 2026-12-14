@@ -26,7 +26,7 @@ import { ConfirmSubmitButton } from "@/features/shared/components/ui/confirm-sub
 
 /** Coluna de rótulo (lista tipo definição). */
 const rowLabelClass =
-  "text-sm font-semibold text-[var(--hd-ink-muted)] sm:w-36 sm:flex-shrink-0 sm:pt-2.5";
+  "text-sm font-semibold text-[var(--rs-ink-muted)] sm:w-36 sm:flex-shrink-0 sm:pt-2.5";
 
 export default async function DataSourcesPage() {
   const dataSources = await listDataSourcesForAdmin();
@@ -39,10 +39,10 @@ export default async function DataSourcesPage() {
         title="Conexões SQL"
       />
 
-      <section className="hd-card overflow-hidden">
-        <div className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-4 sm:px-5">
-          <h2 className="hd-section-title">Nova fonte</h2>
-          <p className="mt-1 text-sm text-[var(--hd-ink-muted)]">
+      <section className="rs-card overflow-hidden">
+        <div className="border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-4 sm:px-5">
+          <h2 className="rs-section-title">Nova fonte</h2>
+          <p className="mt-1 text-sm text-[var(--rs-ink-muted)]">
             A conexão é validada antes de salvar e as credenciais ficam cifradas
             no servidor.
           </p>
@@ -54,8 +54,8 @@ export default async function DataSourcesPage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="hd-section-title">Fontes cadastradas</h2>
-          <p className="text-sm text-[var(--hd-ink-muted)]">
+          <h2 className="rs-section-title">Fontes cadastradas</h2>
+          <p className="text-sm text-[var(--rs-ink-muted)]">
             {dataSources.length} fonte(s) disponível(is).
           </p>
         </div>
@@ -67,13 +67,13 @@ export default async function DataSourcesPage() {
           />
         ) : null}
         {dataSources.map((dataSource) => (
-          <article className="hd-card overflow-hidden" key={dataSource.id}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-3 sm:px-5">
+          <article className="rs-card overflow-hidden" key={dataSource.id}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-3 sm:px-5">
               <div>
-                <h3 className="font-semibold text-[var(--hd-ink)]">
+                <h3 className="font-semibold text-[var(--rs-ink)]">
                   {dataSource.name}
                 </h3>
-                <p className="mt-0.5 font-mono text-xs text-[var(--hd-ink-subtle)]">
+                <p className="mt-0.5 font-mono text-xs text-[var(--rs-ink-subtle)]">
                   {dataSource.id}
                 </p>
               </div>
@@ -87,15 +87,15 @@ export default async function DataSourcesPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-[var(--hd-border)]">
+            <div className="divide-y divide-[var(--rs-border)]">
               <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-6 sm:px-5">
                 <span className={rowLabelClass}>Schema</span>
                 <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-sm text-[var(--hd-ink-muted)]">
+                  <p className="text-sm text-[var(--rs-ink-muted)]">
                     {dataSource.schemaDoc ? (
                       <>
                         Sincronizado · versão{" "}
-                        <span className="font-mono text-[var(--hd-ink)]">
+                        <span className="font-mono text-[var(--rs-ink)]">
                           {dataSource.schemaVersion ?? "—"}
                         </span>
                       </>
@@ -186,7 +186,7 @@ export default async function DataSourcesPage() {
                 <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-6 sm:px-5">
                   <span className={rowLabelClass}>URL de conexão</span>
                   <div className="min-w-0 flex-1 space-y-2">
-                    <p className="text-xs text-[var(--hd-ink-muted)]">
+                    <p className="text-xs text-[var(--rs-ink-muted)]">
                       {dataSource.hasStoredConnection ? (
                         <>Credenciais guardadas no servidor (cifrado).</>
                       ) : (
@@ -203,9 +203,9 @@ export default async function DataSourcesPage() {
                       placeholder={ENGINES[dataSource.type].placeholder}
                       type="password"
                     />
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--hd-ink-muted)]">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--rs-ink-muted)]">
                       <input
-                        className="h-4 w-4 rounded border-[var(--hd-border-strong)] text-[var(--hd-orange)] focus:ring-[var(--hd-orange)]"
+                        className="h-4 w-4 rounded border-[var(--rs-border-strong)] text-[var(--rs-primary)] focus:ring-[var(--rs-primary)]"
                         name="clearStoredConnection"
                         type="checkbox"
                       />
@@ -214,16 +214,16 @@ export default async function DataSourcesPage() {
                   </div>
                 </div>
 
-                <details className="group border-t border-[var(--hd-border)] px-4 py-3 sm:px-5">
-                  <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--hd-ink-muted)] marker:hidden [&::-webkit-details-marker]:hidden">
+                <details className="group border-t border-[var(--rs-border)] px-4 py-3 sm:px-5">
+                  <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--rs-ink-muted)] marker:hidden [&::-webkit-details-marker]:hidden">
                     <span className="inline-flex items-center gap-1">
-                      <span className="text-[var(--hd-ink-subtle)] transition group-open:rotate-90">
+                      <span className="text-[var(--rs-ink-subtle)] transition group-open:rotate-90">
                         ▸
                       </span>
                       Edição manual do schema
                     </span>
                   </summary>
-                  <div className="mt-4 space-y-4 border-l-2 border-[var(--hd-border)] pl-4">
+                  <div className="mt-4 space-y-4 border-l-2 border-[var(--rs-border)] pl-4">
                     <Field htmlFor={`sv-${dataSource.id}`} label="Versão">
                       <Input
                         defaultValue={dataSource.schemaVersion}
@@ -243,7 +243,7 @@ export default async function DataSourcesPage() {
                 </details>
               </form>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap gap-2">
                   <Button form={`edit-ds-${dataSource.id}`} type="submit">
                     Guardar alterações

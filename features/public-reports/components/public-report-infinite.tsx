@@ -189,19 +189,19 @@ export function PublicReportInfinite({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rs-primary)]">
             Relatório público
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--hd-ink)]">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--rs-ink)]">
             {title}
           </h1>
           {description ? (
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hd-ink-muted)]">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--rs-ink-muted)]">
               {description}
             </p>
           ) : null}
           {updatedAt ? (
-            <p className="mt-1 text-xs text-[var(--hd-ink-subtle)]">
+            <p className="mt-1 text-xs text-[var(--rs-ink-subtle)]">
               Dados consultados em {updatedAt}
             </p>
           ) : null}
@@ -231,8 +231,8 @@ export function PublicReportInfinite({
       <div aria-busy={loading} className="space-y-3">
         <ReportTable result={tableResult} />
 
-        <p className="text-sm text-[var(--hd-ink-muted)]" aria-live="polite">
-          <strong className="text-[var(--hd-ink)]">{linhasLabel}</strong>
+        <p className="text-sm text-[var(--rs-ink-muted)]" aria-live="polite">
+          <strong className="text-[var(--rs-ink)]">{linhasLabel}</strong>
           {nextPage != null ? (
             <span>
               {" "}
@@ -270,7 +270,7 @@ export function PublicReportInfinite({
               <LoadingState label="Carregando mais" />
             ) : (
               <>
-                <span className="text-xs text-[var(--hd-ink-subtle)]">
+                <span className="text-xs text-[var(--rs-ink-subtle)]">
                   Role para ver mais resultados
                 </span>
                 <Button
@@ -288,7 +288,7 @@ export function PublicReportInfinite({
         ) : null}
 
         {!loading && nextPage == null && rows.length >= maxRows ? (
-          <p className="text-xs text-[var(--hd-ink-muted)]">
+          <p className="text-xs text-[var(--rs-ink-muted)]">
             Limite de {maxRows} linhas desta consulta atingido (proteção do
             servidor).
           </p>

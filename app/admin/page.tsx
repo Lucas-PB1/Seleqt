@@ -89,15 +89,15 @@ export default async function AdminPage() {
   return (
     <div className="space-y-8">
       <MotionReveal>
-        <section className="relative overflow-hidden rounded-[var(--radius-surface)] bg-[var(--hd-ink)] p-6 text-white shadow-2xl shadow-slate-900/10 sm:p-8">
-          <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--hd-orange)]/35 blur-3xl" />
+        <section className="relative overflow-hidden rounded-[var(--radius-surface)] bg-[var(--rs-ink)] p-6 text-white shadow-2xl shadow-slate-900/10 sm:p-8">
+          <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--rs-primary)]/35 blur-3xl" />
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rs-primary)]">
                 Admin
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Painel Relatórios SQL
+                Painel do Relato
               </h1>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/65">
                 Visão operacional das fontes conectadas, relatórios publicados e
@@ -127,19 +127,19 @@ export default async function AdminPage() {
           return (
             <MotionItem key={metric.label}>
               <Link
-                className="hd-card group block h-full p-4 transition sm:p-5 hover:-translate-y-1 hover:border-[var(--hd-orange)] hover:shadow-xl hover:shadow-slate-900/8"
+                className="rs-card group block h-full p-4 transition sm:p-5 hover:-translate-y-1 hover:border-[var(--rs-primary)] hover:shadow-xl hover:shadow-slate-900/8"
                 href={metric.href}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--hd-orange-soft)] text-[var(--hd-orange)] transition group-hover:scale-105 sm:h-11 sm:w-11">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--rs-primary-soft)] text-[var(--rs-primary)] transition group-hover:scale-105 sm:h-11 sm:w-11">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <Badge tone={metric.tone}>{metric.detail}</Badge>
                 </div>
-                <p className="mt-3 text-sm font-semibold text-[var(--hd-ink-muted)] sm:mt-5">
+                <p className="mt-3 text-sm font-semibold text-[var(--rs-ink-muted)] sm:mt-5">
                   {metric.label}
                 </p>
-                <p className="mt-1 text-3xl font-semibold tracking-tight text-[var(--hd-ink)] sm:mt-2 sm:text-4xl">
+                <p className="mt-1 text-3xl font-semibold tracking-tight text-[var(--rs-ink)] sm:mt-2 sm:text-4xl">
                   {metric.value}
                 </p>
               </Link>
@@ -153,13 +153,13 @@ export default async function AdminPage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="hd-section-title">Relatórios recentes</h2>
-                <p className="text-sm text-[var(--hd-ink-muted)]">
+                <h2 className="rs-section-title">Relatórios recentes</h2>
+                <p className="text-sm text-[var(--rs-ink-muted)]">
                   Últimos itens do catálogo administrativo.
                 </p>
               </div>
               <Link
-                className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--hd-orange)] hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--rs-primary)] hover:underline"
                 href="/admin/reports/ver"
               >
                 Explorar
@@ -180,7 +180,7 @@ export default async function AdminPage() {
                     header: "Relatório",
                     render: (report) => (
                       <Link
-                        className="font-semibold text-[var(--hd-ink)] hover:text-[var(--hd-orange)]"
+                        className="font-semibold text-[var(--rs-ink)] hover:text-[var(--rs-primary)]"
                         href={`/admin/reports/${report.id}`}
                       >
                         {report.name}
@@ -222,26 +222,26 @@ export default async function AdminPage() {
 
         <MotionReveal delay={0.12}>
           <aside className="space-y-4">
-            <section className="hd-card overflow-hidden">
-              <div className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-5 py-4">
-                <h2 className="hd-section-title">Saúde operacional</h2>
-                <p className="mt-1 text-sm text-[var(--hd-ink-muted)]">
+            <section className="rs-card overflow-hidden">
+              <div className="border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-5 py-4">
+                <h2 className="rs-section-title">Saúde operacional</h2>
+                <p className="mt-1 text-sm text-[var(--rs-ink-muted)]">
                   Pontos para manter os relatórios prontos.
                 </p>
               </div>
               <div className="space-y-4 p-5">
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="font-semibold text-[var(--hd-ink)]">
+                    <span className="font-semibold text-[var(--rs-ink)]">
                       Taxa de publicação
                     </span>
-                    <span className="font-semibold text-[var(--hd-orange)]">
+                    <span className="font-semibold text-[var(--rs-primary)]">
                       {publicationRate}%
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[var(--hd-surface-muted)]">
+                  <div className="h-2 overflow-hidden rounded-full bg-[var(--rs-surface-muted)]">
                     <div
-                      className="h-full rounded-full bg-[var(--hd-orange)]"
+                      className="h-full rounded-full bg-[var(--rs-primary)]"
                       style={{ width: `${publicationRate}%` }}
                     />
                   </div>
@@ -268,18 +268,18 @@ export default async function AdminPage() {
 
                   return (
                     <div
-                      className="flex items-center justify-between rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white px-3 py-3"
+                      className="flex items-center justify-between rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white px-3 py-3"
                       key={item.label}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--hd-orange-soft)] text-[var(--hd-orange)]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--rs-primary-soft)] text-[var(--rs-primary)]">
                           <Icon aria-hidden className="h-4 w-4" />
                         </span>
-                        <span className="text-sm font-semibold text-[var(--hd-ink)]">
+                        <span className="text-sm font-semibold text-[var(--rs-ink)]">
                           {item.label}
                         </span>
                       </div>
-                      <span className="text-lg font-semibold text-[var(--hd-ink)]">
+                      <span className="text-lg font-semibold text-[var(--rs-ink)]">
                         {item.value}
                       </span>
                     </div>
@@ -288,14 +288,14 @@ export default async function AdminPage() {
               </div>
             </section>
 
-            <section className="hd-card p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+            <section className="rs-card p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rs-primary)]">
                 Atalho
               </p>
-              <h2 className="mt-2 text-lg font-semibold text-[var(--hd-ink)]">
+              <h2 className="mt-2 text-lg font-semibold text-[var(--rs-ink)]">
                 Criar fluxo novo
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
+              <p className="mt-2 text-sm leading-6 text-[var(--rs-ink-muted)]">
                 Comece por uma fonte validada e depois crie o relatório SQL.
               </p>
               <div className="mt-4 grid gap-2">

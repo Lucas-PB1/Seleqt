@@ -2,7 +2,7 @@ import "server-only";
 
 import { nowIso } from "@/features/shared/lib/dates";
 import { createId } from "@/features/shared/lib/ids";
-import { getOptionalFirestore } from "@/features/shared/server/firebase-admin";
+import { documents } from "@/features/shared/server/database";
 
 export type AiSuggestionLog = {
   id: string;
@@ -13,7 +13,8 @@ export type AiSuggestionLog = {
   createdAt: string;
 };
 
-const memoryAiSuggestions: AiSuggestionLog[] = [];
+const COLLECTION = "aiSuggestions";
+const RETENTION_DAYS = 90;
 
 export async function logAiSuggestion(
   input: Omit<AiSuggestionLog, "id" | "createdAt">,
@@ -23,12 +24,10 @@ export async function logAiSuggestion(
     ...input,
     createdAt: nowIso(),
   };
-  const firestore = getOptionalFirestore();
 
-  if (firestore) {
-    await firestore.collection("aiSuggestions").doc(log.id).set(log);
-    return;
+  documents.put(COLLECTION, log.id, log);
+
+  if (Math.random() < 0.01) {
+    documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
   }
-
-  memoryAiSuggestions.push(log);
 }

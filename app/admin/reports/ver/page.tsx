@@ -74,9 +74,9 @@ export default async function ReportsExplorePage({
         title="Explorar"
       />
 
-      <section className="hd-card overflow-hidden">
+      <section className="rs-card overflow-hidden">
         <form
-          className="border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-4 sm:px-5"
+          className="border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-4 sm:px-5"
           action="/admin/reports/ver"
           method="get"
         >
@@ -130,10 +130,10 @@ export default async function ReportsExplorePage({
                 header: "Relatório",
                 render: (report) => (
                   <div className="min-w-64">
-                    <p className="font-semibold text-[var(--hd-ink)]">
+                    <p className="font-semibold text-[var(--rs-ink)]">
                       {report.name}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--hd-ink-muted)]">
+                    <p className="mt-1 text-xs text-[var(--rs-ink-muted)]">
                       {sourceById.get(report.dataSourceId) ??
                         report.dataSourceId}
                     </p>
@@ -172,14 +172,14 @@ export default async function ReportsExplorePage({
                   return (
                     <div className="flex justify-end gap-2">
                       <Link
-                        className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-3 text-sm font-semibold text-[var(--hd-ink)] transition hover:bg-[var(--hd-surface-muted)]"
+                        className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-3 text-sm font-semibold text-[var(--rs-ink)] transition hover:bg-[var(--rs-surface-muted)]"
                         href={`/admin/reports/${report.id}`}
                       >
                         Editar
                       </Link>
                       {openPublic && slug ? (
                         <Link
-                          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--hd-orange)] px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--hd-orange-strong)]"
+                          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--rs-primary)] px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rs-primary-strong)]"
                           href={`/r/${slug}`}
                           rel="noopener noreferrer"
                           target="_blank"
@@ -201,9 +201,9 @@ export default async function ReportsExplorePage({
         )}
       </section>
 
-      <p className="text-center text-sm text-[var(--hd-ink-muted)]">
+      <p className="text-center text-sm text-[var(--rs-ink-muted)]">
         <Link
-          className="font-semibold text-[var(--hd-orange)] underline"
+          className="font-semibold text-[var(--rs-primary)] underline"
           href="/admin/reports"
         >
           Voltar a relatórios

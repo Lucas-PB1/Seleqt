@@ -11,7 +11,7 @@ const dataSourceTypeLabel = {
 } as const;
 
 export function resolveConnectionUrlForDataSource(dataSource: DataSource) {
-  const stored = dataSource.connectionEnc ?? dataSource.postgresConnectionEnc;
+  const stored = dataSource.connectionEnc;
 
   if (!stored) {
     throw configurationError(

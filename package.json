@@ -1,7 +1,11 @@
 {
-  "name": "relatorios",
+  "name": "relato",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,11 +13,11 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:up": "docker compose up -d postgres postgres_ops",
-    "db:down": "docker compose down",
-    "db:restart": "docker compose down && docker compose up -d postgres postgres_ops",
-    "db:populate": "docker compose exec -T postgres psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql && docker compose exec -T postgres_ops psql -U relatorios_owner -d relatorios_ops -v ON_ERROR_STOP=1 < scripts/seed-relatorios-ops.sql",
-    "db:reset": "docker compose down -v && docker compose up -d postgres postgres_ops",
+    "db:up": "docker compose --profile demo up -d demo-vendas demo-atendimentos",
+    "db:down": "docker compose --profile demo down",
+    "db:restart": "docker compose --profile demo down && pnpm db:up",
+    "db:populate": "docker compose exec -T demo-vendas psql -U relatorios_owner -d relatorios_test -v ON_ERROR_STOP=1 < scripts/seed-relatorios-test.sql && docker compose exec -T demo-atendimentos psql -U relatorios_owner -d relatorios_ops -v ON_ERROR_STOP=1 < scripts/seed-relatorios-ops.sql",
+    "db:reset": "docker compose --profile demo down -v && pnpm db:up",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -22,8 +26,6 @@
     "@fontsource-variable/inter": "^5.3.2",
     "@types/mssql": "^12.3.2",
     "@types/pg": "^8.20.0",
-    "firebase": "^12.12.1",
-    "firebase-admin": "^13.8.0",
     "lucide-react": "^1.14.0",
     "motion": "^12.38.0",
     "mssql": "^12.8.4",
@@ -42,7 +44,7 @@
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.1",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.4.1",

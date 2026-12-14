@@ -36,7 +36,7 @@ describe("secret resolver", () => {
       id: "ds_1",
       name: "Teste",
       type: "postgres",
-      postgresConnectionEnc: encryptPostgresUrlForStorage(url),
+      connectionEnc: encryptPostgresUrlForStorage(url),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

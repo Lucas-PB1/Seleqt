@@ -227,9 +227,9 @@ export function ReportTable({
   const filtering = search.trim() !== "";
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-white">
+    <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-white">
       {searchable && result.rows.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hd-border)] bg-[var(--hd-surface-muted)] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-4 py-3">
           <div className="w-full sm:max-w-xs">
             <SearchInput
               aria-label="Buscar nas linhas carregadas"
@@ -242,7 +242,7 @@ export function ReportTable({
             {filtering ? (
               <p
                 aria-live="polite"
-                className="text-xs text-[var(--hd-ink-muted)]"
+                className="text-xs text-[var(--rs-ink-muted)]"
               >
                 {visibleRows.length} de {result.rows.length} linhas
               </p>
@@ -250,7 +250,7 @@ export function ReportTable({
             {chartSpec && view === "chart" && metrics.length > 1 ? (
               <select
                 aria-label="Métrica do gráfico"
-                className="h-9 rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white px-2 text-xs font-semibold text-[var(--hd-ink)]"
+                className="h-9 rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white px-2 text-xs font-semibold text-[var(--rs-ink)]"
                 onChange={(event) => setMetric(event.target.value)}
                 value={chartSpec.valueColumn.name}
               >
@@ -264,7 +264,7 @@ export function ReportTable({
             {chartSpec ? (
               <div
                 aria-label="Modo de exibição"
-                className="inline-flex rounded-[var(--radius-control)] border border-[var(--hd-border)] bg-white p-0.5"
+                className="inline-flex rounded-[var(--radius-control)] border border-[var(--rs-border)] bg-white p-0.5"
                 role="group"
               >
                 {(
@@ -278,8 +278,8 @@ export function ReportTable({
                     className={cn(
                       "inline-flex h-8 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-semibold transition",
                       view === id
-                        ? "bg-[var(--hd-orange-soft)] text-[var(--hd-orange-ink)]"
-                        : "text-[var(--hd-ink-muted)] hover:text-[var(--hd-ink)]",
+                        ? "bg-[var(--rs-primary-soft)] text-[var(--rs-primary-ink)]"
+                        : "text-[var(--rs-ink-muted)] hover:text-[var(--rs-ink)]",
                     )}
                     key={id}
                     onClick={() => setView(id)}
@@ -304,9 +304,9 @@ export function ReportTable({
         />
       ) : null}
       {view === "table" || !chartSpec ? (
-        <ul className="divide-y divide-[var(--hd-border)] md:hidden">
+        <ul className="divide-y divide-[var(--rs-border)] md:hidden">
           {visibleRows.length === 0 ? (
-            <li className="px-4 py-10 text-center text-sm text-[var(--hd-ink-muted)]">
+            <li className="px-4 py-10 text-center text-sm text-[var(--rs-ink-muted)]">
               {filtering
                 ? "Nenhuma linha corresponde à busca."
                 : "Nenhum dado encontrado."}
@@ -319,12 +319,12 @@ export function ReportTable({
                     className="flex items-baseline justify-between gap-4 text-sm"
                     key={column.name}
                   >
-                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--hd-ink-muted)]">
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--rs-ink-muted)]">
                       {column.label || titleizeColumn(column.name)}
                     </span>
                     <span
                       className={cn(
-                        "min-w-0 break-words text-right text-[var(--hd-ink)]",
+                        "min-w-0 break-words text-right text-[var(--rs-ink)]",
                         (column.semantic === "integer" ||
                           column.semantic === "decimal") &&
                           "tabular-nums",
@@ -346,7 +346,7 @@ export function ReportTable({
         )}
       >
         <table className="min-w-full border-collapse text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-[var(--hd-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--hd-ink-muted)]">
+          <thead className="sticky top-0 z-10 bg-[var(--rs-surface-muted)] text-xs uppercase tracking-[0.08em] text-[var(--rs-ink-muted)]">
             <tr>
               {result.columns.map((column) => {
                 const active = sort?.column === column.name;
@@ -371,11 +371,11 @@ export function ReportTable({
                   >
                     <button
                       className={cn(
-                        "flex w-full items-center gap-1.5 px-4 py-3 uppercase tracking-[0.08em] transition hover:text-[var(--hd-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--hd-focus)]",
+                        "flex w-full items-center gap-1.5 px-4 py-3 uppercase tracking-[0.08em] transition hover:text-[var(--rs-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--rs-focus)]",
                         cellAlign(column) === "text-left"
                           ? "justify-start"
                           : "justify-end",
-                        active && "text-[var(--hd-ink)]",
+                        active && "text-[var(--rs-ink)]",
                       )}
                       onClick={() => toggleSort(column.name)}
                       type="button"
@@ -391,11 +391,11 @@ export function ReportTable({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--hd-border)]">
+          <tbody className="divide-y divide-[var(--rs-border)]">
             {visibleRows.length === 0 ? (
               <tr>
                 <td
-                  className="px-4 py-10 text-center text-[var(--hd-ink-muted)]"
+                  className="px-4 py-10 text-center text-[var(--rs-ink-muted)]"
                   colSpan={Math.max(result.columns.length, 1)}
                 >
                   {filtering
@@ -405,11 +405,11 @@ export function ReportTable({
               </tr>
             ) : (
               visibleRows.map((row, index) => (
-                <tr className="hover:bg-[var(--hd-surface-muted)]" key={index}>
+                <tr className="hover:bg-[var(--rs-surface-muted)]" key={index}>
                   {result.columns.map((column) => (
                     <td
                       className={cn(
-                        "max-w-[28rem] px-4 py-3 align-top text-[var(--hd-ink)]",
+                        "max-w-[28rem] px-4 py-3 align-top text-[var(--rs-ink)]",
                         cellAlign(column),
                         column.semantic === "json"
                           ? "whitespace-pre-wrap font-mono text-xs"

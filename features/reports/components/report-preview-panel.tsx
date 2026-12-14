@@ -49,9 +49,9 @@ export function ReportPreviewPanel({ reportId }: { reportId: string }) {
   }
 
   return (
-    <section className="hd-card p-5">
+    <section className="rs-card p-5">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="hd-section-title">Prévia</h2>
+        <h2 className="rs-section-title">Prévia</h2>
         <Button
           disabled={state.status === "loading"}
           icon={Play}

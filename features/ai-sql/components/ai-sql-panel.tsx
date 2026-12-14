@@ -262,12 +262,12 @@ export function AiSqlPanel({
   }
 
   return (
-    <section className="hd-card p-5">
+    <section className="rs-card p-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--hd-orange)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rs-primary)]">
           Gemini
         </p>
-        <h2 className="mt-2 text-lg font-semibold text-[var(--hd-ink)]">
+        <h2 className="mt-2 text-lg font-semibold text-[var(--rs-ink)]">
           Sugerir SQL
         </h2>
       </div>
@@ -290,18 +290,18 @@ export function AiSqlPanel({
       </div>
 
       {filterAssistant ? (
-        <div className="mt-8 border-t border-[var(--hd-border)] pt-6">
-          <h3 className="text-base font-semibold text-[var(--hd-ink)]">
+        <div className="mt-8 border-t border-[var(--rs-border)] pt-6">
+          <h3 className="text-base font-semibold text-[var(--rs-ink)]">
             Filtros por coluna (substitui o JSON manual)
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--hd-ink-muted)]">
+          <p className="mt-1 text-xs leading-relaxed text-[var(--rs-ink-muted)]">
             Marque as colunas em que o visitante poderá filtrar. O Gemini ajusta
             a SQL e preenche o campo <strong>Parâmetros JSON</strong> ao
             aplicar.
           </p>
 
           {columnsLoad === "loading" ? (
-            <p className="mt-3 text-sm text-[var(--hd-ink-muted)]">
+            <p className="mt-3 text-sm text-[var(--rs-ink-muted)]">
               A carregar colunas…
             </p>
           ) : null}
@@ -316,22 +316,22 @@ export function AiSqlPanel({
               <label className="mt-3 block">
                 <span className="sr-only">Procurar coluna</span>
                 <input
-                  className="w-full rounded-[var(--radius-control)] border border-[var(--hd-border-strong)] px-3 py-2 text-sm focus:border-[var(--hd-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--hd-orange-soft)]"
+                  className="w-full rounded-[var(--radius-control)] border border-[var(--rs-border-strong)] px-3 py-2 text-sm focus:border-[var(--rs-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--rs-primary-soft)]"
                   onChange={(event) => setColumnSearch(event.target.value)}
                   placeholder="Filtrar lista por tabela ou nome da coluna…"
                   type="search"
                   value={columnSearch}
                 />
               </label>
-              <div className="mt-3 max-h-72 overflow-y-auto rounded-[var(--radius-surface)] border border-[var(--hd-border)] bg-[var(--hd-surface-muted)] p-2">
+              <div className="mt-3 max-h-72 overflow-y-auto rounded-[var(--radius-surface)] border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] p-2">
                 {grouped.length === 0 ? (
-                  <p className="px-2 py-4 text-center text-sm text-[var(--hd-ink-muted)]">
+                  <p className="px-2 py-4 text-center text-sm text-[var(--rs-ink-muted)]">
                     Nenhuma coluna corresponde à pesquisa.
                   </p>
                 ) : (
                   grouped.map(([groupKey, rows]) => (
                     <div className="mb-4 last:mb-0" key={groupKey}>
-                      <p className="sticky top-0 bg-[var(--hd-surface-muted)] px-2 py-1 font-mono text-xs font-semibold text-[var(--hd-ink-muted)]">
+                      <p className="sticky top-0 bg-[var(--rs-surface-muted)] px-2 py-1 font-mono text-xs font-semibold text-[var(--rs-ink-muted)]">
                         {groupKey}
                       </p>
                       <ul className="mt-1 space-y-1">
@@ -346,16 +346,16 @@ export function AiSqlPanel({
                               >
                                 <input
                                   checked={selectedKeys.has(key)}
-                                  className="mt-1 h-4 w-4 rounded border-[var(--hd-border-strong)] text-[var(--hd-orange)] focus:ring-[var(--hd-orange)]"
+                                  className="mt-1 h-4 w-4 rounded border-[var(--rs-border-strong)] text-[var(--rs-primary)] focus:ring-[var(--rs-primary)]"
                                   id={id}
                                   onChange={() => toggleColumn(column)}
                                   type="checkbox"
                                 />
                                 <span className="min-w-0 flex-1">
-                                  <span className="font-mono text-xs text-[var(--hd-ink)]">
+                                  <span className="font-mono text-xs text-[var(--rs-ink)]">
                                     {column.columnName}
                                   </span>
-                                  <span className="block text-xs text-[var(--hd-ink-muted)]">
+                                  <span className="block text-xs text-[var(--rs-ink-muted)]">
                                     {column.dataType}
                                   </span>
                                 </span>
@@ -368,7 +368,7 @@ export function AiSqlPanel({
                   ))
                 )}
               </div>
-              <p className="mt-2 text-xs text-[var(--hd-ink-muted)]">
+              <p className="mt-2 text-xs text-[var(--rs-ink-muted)]">
                 {selectedKeys.size} coluna(s) selecionada(s)
               </p>
               <Button
@@ -393,11 +393,11 @@ export function AiSqlPanel({
         ) : null}
         {state.status === "success" ? (
           <div className="space-y-3">
-            <pre className="overflow-auto rounded-[var(--radius-surface)] bg-[var(--hd-ink)] p-4 text-sm text-white">
+            <pre className="overflow-auto rounded-[var(--radius-surface)] bg-[var(--rs-ink)] p-4 text-sm text-white">
               <code>{state.sql}</code>
             </pre>
             {state.assumptions.length > 0 ? (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--hd-ink-muted)]">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--rs-ink-muted)]">
                 {state.assumptions.map((assumption) => (
                   <li key={assumption}>{assumption}</li>
                 ))}
@@ -405,7 +405,7 @@ export function AiSqlPanel({
             ) : null}
             {state.parameterDefinitions &&
             state.parameterDefinitions.length > 0 ? (
-              <p className="text-xs text-[var(--hd-ink-muted)]">
+              <p className="text-xs text-[var(--rs-ink-muted)]">
                 Ao aplicar, o campo <strong>Parâmetros JSON</strong> é
                 preenchido automaticamente.
               </p>

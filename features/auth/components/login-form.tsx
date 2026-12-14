@@ -1,14 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 
-import { signIn } from "next-auth/react";
-import Link from "next/link";
+import { KeyRound, ShieldCheck } from "lucide-react";
 
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { KeyRound, LogIn, ShieldCheck } from "lucide-react";
-
-import { getFirebaseClientAuth } from "@/features/auth/client/firebase-app";
 import { loginWithCredentialsAction } from "@/features/auth/server/actions";
 import { Logo } from "@/features/shared/components/logo";
 import { Alert, Button, Field, Input } from "@/features/shared/components/ui";
@@ -19,115 +14,66 @@ const initialState: MutationState = {
 };
 
 export function LoginForm({
-  googleEnabled,
-  showRegisterLink = false,
+  justConfigured = false,
 }: {
-  googleEnabled: boolean;
-  showRegisterLink?: boolean;
+  justConfigured?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     loginWithCredentialsAction,
     initialState,
   );
-  const [googleMessage, setGoogleMessage] = useState<string | null>(null);
-  const [googlePending, setGooglePending] = useState(false);
-
-  async function handleGoogleSignIn() {
-    setGoogleMessage(null);
-    setGooglePending(true);
-
-    try {
-      const auth = getFirebaseClientAuth();
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const idToken = await result.user.getIdToken();
-      const signInResult = await signIn("firebase-google", {
-        idToken,
-        redirect: false,
-      });
-
-      if (signInResult?.error) {
-        setGoogleMessage("Nao foi possivel entrar com Google.");
-        return;
-      }
-
-      window.location.assign("/admin");
-    } catch (error) {
-      console.error(error);
-      setGoogleMessage("Falha no login Google via Firebase.");
-    } finally {
-      setGooglePending(false);
-    }
-  }
 
   return (
-    <div className="hd-card relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-slate-900/10">
-      <div className="absolute inset-x-0 top-0 h-1.5 bg-[var(--hd-orange)]" />
+    <div className="rs-card relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-slate-900/10">
+      <div className="absolute inset-x-0 top-0 h-1.5 bg-[var(--rs-primary)]" />
       <div className="mb-6">
         <div>
           <Logo />
         </div>
-        <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--hd-orange-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hd-orange-ink)]">
+        <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--rs-primary-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--rs-primary-ink)]">
           <ShieldCheck aria-hidden className="h-3.5 w-3.5" />
-          Admin seguro
+          Acesso restrito
         </p>
-        <h1 className="mt-4 text-2xl font-semibold text-[var(--hd-ink)]">
-          Entrar no Relatórios SQL
+        <h1 className="mt-4 text-2xl font-semibold text-[var(--rs-ink)]">
+          Entrar
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--hd-ink-muted)]">
+        <p className="mt-2 text-sm leading-6 text-[var(--rs-ink-muted)]">
           Continue para gerenciar fontes, relatórios e páginas públicas.
         </p>
       </div>
 
-      {googleEnabled ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleGoogleSignIn();
-          }}
-        >
-          <Button
-            className="mb-4 w-full"
-            disabled={googlePending}
-            icon={LogIn}
-            type="submit"
-            variant="secondary"
-          >
-            {googlePending ? "Abrindo Google..." : "Entrar com Google"}
-          </Button>
-          {googleMessage ? (
-            <Alert className="mb-4" tone="danger">
-              {googleMessage}
-            </Alert>
-          ) : null}
-        </form>
+      {justConfigured ? (
+        <Alert className="mb-4" tone="success">
+          Instalação concluída. Entre com o e-mail e a senha que você acabou de
+          criar.
+        </Alert>
       ) : null}
 
       <form action={formAction} className="space-y-4">
         <Field htmlFor="email" label="E-mail" required>
           <Input
+            autoComplete="email"
             id="email"
             name="email"
-            type="email"
-            autoComplete="email"
             required
+            type="email"
           />
         </Field>
 
         <Field htmlFor="password" label="Senha" required>
           <Input
+            autoComplete="current-password"
             id="password"
             name="password"
-            type="password"
-            autoComplete="current-password"
             required
+            type="password"
           />
         </Field>
 
         {state.message ? <Alert tone="danger">{state.message}</Alert> : null}
 
         <Button
-          className="h-11 w-full shadow-lg shadow-orange-600/15"
+          className="h-11 w-full"
           disabled={pending}
           icon={KeyRound}
           type="submit"
@@ -135,17 +81,6 @@ export function LoginForm({
           {pending ? "Entrando..." : "Entrar"}
         </Button>
       </form>
-
-      {showRegisterLink ? (
-        <p className="mt-6 text-center text-sm text-[var(--hd-ink-muted)]">
-          <Link
-            className="font-semibold text-[var(--hd-orange)] hover:underline"
-            href="/register"
-          >
-            Criar conta
-          </Link>
-        </p>
-      ) : null}
     </div>
   );
 }

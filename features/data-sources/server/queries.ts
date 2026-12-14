@@ -10,14 +10,9 @@ import type {
 export function toAdminListItem(
   dataSource: DataSource,
 ): DataSourceAdminListItem {
-  const { connectionEnc, postgresConnectionEnc, ...rest } = dataSource;
-  const hasStoredConnection = Boolean(connectionEnc ?? postgresConnectionEnc);
+  const { connectionEnc, ...rest } = dataSource;
 
-  return {
-    ...rest,
-    hasStoredConnection,
-    hasStoredPostgresUrl: hasStoredConnection,
-  };
+  return { ...rest, hasStoredConnection: Boolean(connectionEnc) };
 }
 
 export async function listDataSourcesForAdmin(): Promise<
