@@ -22,9 +22,10 @@ Precisa de Docker (com `docker compose`) e git. Um comando instala e inicia tudo
 curl -fsSL https://raw.githubusercontent.com/Lucas-PB1/seleqt/main/install.sh | sh
 ```
 
-Ele clona o projeto em `./seleqt`, cria o `.env` com um `AUTH_SECRET` aleatório e sobe o container.
+Ele clona o projeto em `./seleqt`, cria o `.env` com um `AUTH_SECRET` aleatório, baixa a imagem
+`ghcr.io/lucas-pb1/seleqt` (se ainda não existir, constrói localmente) e sobe o container.
 Para rodar de novo e **atualizar**, execute o mesmo comando (ou `sh install.sh` dentro da pasta).
-Opções: `SELEQT_DIR`, `SELEQT_REF`, `SELEQT_PORT` e `SELEQT_URL`, por exemplo:
+Opções: `SELEQT_DIR`, `SELEQT_REF`, `SELEQT_PORT`, `SELEQT_URL` e `SELEQT_VERSION` (tag da imagem), por exemplo:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Lucas-PB1/seleqt/main/install.sh | SELEQT_PORT=8080 sh

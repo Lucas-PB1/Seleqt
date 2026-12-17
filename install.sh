@@ -7,6 +7,7 @@
 #   SELEQT_DIR     pasta de instalação        (padrão: ./seleqt)
 #   SELEQT_REF     branch ou tag para instalar (padrão: main)
 #   SELEQT_PORT    porta publicada            (padrão: 3000)
+#   SELEQT_VERSION tag da imagem              (padrão: latest)
 #   SELEQT_URL     URL pública da instalação  (padrão: http://localhost:$SELEQT_PORT)
 set -eu
 
@@ -50,8 +51,13 @@ else
   say ".env já existe; mantendo como está"
 fi
 
-say "Construindo e iniciando (a primeira vez demora alguns minutos)"
-PORT="$PORT" docker compose up -d --build
+say "Baixando a imagem publicada (ghcr.io/lucas-pb1/seleqt)"
+if PORT="$PORT" docker compose pull app; then
+  PORT="$PORT" docker compose up -d
+else
+  say "Imagem indisponível; construindo localmente (demora alguns minutos)"
+  PORT="$PORT" docker compose up -d --build
+fi
 
 say "Pronto! Abra $URL e crie o administrador em /setup."
 cat <<MSG
