@@ -35,19 +35,27 @@ function toProfile(data: Doc & { id: string }): UserProfile {
 
 class SqliteUserRepository implements UserRepository {
   async getById(id: string) {
-    const data = documents.get(COLLECTION, id);
+    const data = await documents.get(COLLECTION, id);
 
     return data ? toProfile(data) : null;
   }
 
   async getByEmail(email: string) {
-    const data = documents.findOne(COLLECTION, "email", email.toLowerCase());
+    const data = await documents.findOne(
+      COLLECTION,
+      "email",
+      email.toLowerCase(),
+    );
 
     return data ? toProfile(data) : null;
   }
 
   async getAuthByEmail(email: string) {
-    const data = documents.findOne(COLLECTION, "email", email.toLowerCase());
+    const data = await documents.findOne(
+      COLLECTION,
+      "email",
+      email.toLowerCase(),
+    );
 
     if (!data || typeof data.passwordHash !== "string") {
       return null;
@@ -57,8 +65,9 @@ class SqliteUserRepository implements UserRepository {
   }
 
   async list() {
-    return documents
-      .list(COLLECTION)
+    const items = await documents.list(COLLECTION);
+
+    return items
       .map(toProfile)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }
@@ -70,14 +79,14 @@ class SqliteUserRepository implements UserRepository {
   async create(input: CreateUserInput) {
     const email = input.email.trim().toLowerCase();
 
-    if (documents.findOne(COLLECTION, "email", email)) {
+    if (await documents.findOne(COLLECTION, "email", email)) {
       throw conflict("Ja existe um usuario com esse e-mail.");
     }
 
     const timestamp = nowIso();
     const id = createId("usr");
 
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       email,
       name: input.name,
       role: input.role,
@@ -97,13 +106,13 @@ class SqliteUserRepository implements UserRepository {
   }
 
   async setPasswordHash(id: string, passwordHash: string) {
-    const data = documents.get(COLLECTION, id);
+    const data = await documents.get(COLLECTION, id);
 
     if (!data) {
       throw notFound("Usuario nao encontrado.");
     }
 
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       ...data,
       passwordHash,
       updatedAt: nowIso(),
@@ -111,7 +120,7 @@ class SqliteUserRepository implements UserRepository {
   }
 
   async remove(id: string) {
-    documents.remove(COLLECTION, id);
+    await documents.remove(COLLECTION, id);
   }
 }
 

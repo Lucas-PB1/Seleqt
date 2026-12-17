@@ -1,6 +1,6 @@
 # Features
 
-Código organizado por **feature** (módulos coesos). Pastas `server/` acedem a dados (SQLite, SQL das fontes) **só no backend**, com **`auth()` (NextAuth)**; a UI não trafega segredos.
+Código organizado por **feature** (módulos coesos). Pastas `server/` acedem a dados (SQLite ou PostgreSQL, SQL das fontes) **só no backend**, com **`auth()` (NextAuth)**; a UI não trafega segredos.
 
 Convenções: veja o [CONTRIBUTING.md](../CONTRIBUTING.md).
 

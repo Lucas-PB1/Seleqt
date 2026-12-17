@@ -7,9 +7,10 @@ import { getUserRepository } from "@/features/users/server/user-repository";
 
 import { documents, resetDatabaseForTests } from "./database";
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.stubEnv("DATABASE_URL", "");
   vi.stubEnv("DATABASE_PATH", ":memory:");
-  resetDatabaseForTests();
+  await resetDatabaseForTests();
 });
 
 const reportInput = {
@@ -25,20 +26,26 @@ const reportInput = {
 };
 
 describe("document store", () => {
-  it("stores, reads, lists and removes documents", () => {
-    documents.put("things", "a", { name: "A" });
-    documents.put("things", "b", { name: "B" });
+  it("stores, reads, lists and removes documents", async () => {
+    await documents.put("things", "a", { name: "A" });
+    await documents.put("things", "b", { name: "B" });
 
-    expect(documents.get("things", "a")).toMatchObject({ id: "a", name: "A" });
-    expect(documents.list("things")).toHaveLength(2);
-    expect(documents.findOne("things", "name", "B")?.id).toBe("b");
+    expect(await documents.get("things", "a")).toMatchObject({
+      id: "a",
+      name: "A",
+    });
+    expect(await documents.list("things")).toHaveLength(2);
+    expect((await documents.findOne("things", "name", "B"))?.id).toBe("b");
+    expect(await documents.count("things")).toBe(2);
 
-    documents.remove("things", "a");
-    expect(documents.get("things", "a")).toBeNull();
+    await documents.remove("things", "a");
+    expect(await documents.get("things", "a")).toBeNull();
   });
 
-  it("rejects unsafe field names in lookups", () => {
-    expect(() => documents.findOne("things", "x') or 1=1 --", "v")).toThrow();
+  it("rejects unsafe field names in lookups", async () => {
+    await expect(
+      documents.findOne("things", "x') or 1=1 --", "v"),
+    ).rejects.toThrow();
   });
 });
 

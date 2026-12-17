@@ -4,8 +4,7 @@
 
 Conecte seus bancos (PostgreSQL, MySQL/MariaDB, SQL Server), escreva uma consulta `SELECT`, valide e
 publique como uma página de relatório responsiva (`/r/<slug>`), com filtros, busca, gráfico e
-exportação CSV. Tudo roda em um único container, com dados em SQLite e login local.
-
+exportação CSV. Roda em um único container, com dados em SQLite e login local (ou em PostgreSQL, se preferir, como na Vercel).
 
 ![Relatório público](docs/screenshots/relatorio.png)
 
@@ -51,8 +50,25 @@ pnpm db:populate    # carrega dados de exemplo
 | `AUTH_SECRET`                     | gerado e salvo em `/data` | Assina sessões e cifra as conexões. Não troque depois de cadastrar fontes. |
 | `AUTH_URL`                        | `http://localhost:3000`   | URL pública (use HTTPS em produção).                                       |
 | `NEXT_PUBLIC_SITE_URL`            | igual                     | Links e imagem de compartilhamento.                                        |
-| `DATABASE_PATH`                   | `/data/app.db` (Docker)   | Arquivo SQLite.                                                            |
+| `DATABASE_PATH`                   | `/data/app.db` (Docker)   | Arquivo SQLite (usado quando `DATABASE_URL` não está definida).            |
+| `DATABASE_URL`                    | vazio                     | `postgres://…`: guarda os dados do app em PostgreSQL em vez de SQLite.     |
+| `DATABASE_POOL_MAX`               | 5 (1 na Vercel)           | Máximo de conexões do pool com o Postgres.                                 |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | vazio                     | Habilita a IA.                                                             |
+
+## Banco de dados do app: SQLite ou PostgreSQL
+
+Por padrão o Seleqt guarda usuários, fontes e relatórios em **SQLite** (um arquivo, ideal para um
+container com volume). Para hospedagens sem disco persistente, como a **Vercel**, defina
+`DATABASE_URL` e o app passa a usar **PostgreSQL** (as tabelas são criadas na primeira requisição):
+
+1. Crie um Postgres (Neon, Supabase ou Vercel Postgres, pelo Marketplace). Em serverless, prefira a
+   URL **com pooler**.
+2. No projeto da Vercel, defina `DATABASE_URL`, `AUTH_SECRET` (obrigatório: não há `/data` para
+   gerá-lo), `AUTH_URL` e `NEXT_PUBLIC_SITE_URL`.
+3. As fontes de dados precisam ser acessíveis pela internet a partir da Vercel.
+
+Não há migração automática entre os dois modos: ao trocar de SQLite para Postgres, recadastre as
+fontes e os relatórios.
 
 ## Segurança
 

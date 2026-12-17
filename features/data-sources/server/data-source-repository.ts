@@ -54,14 +54,15 @@ function normalizeDataSource(data: Doc & { id: string }): DataSource {
 
 class SqliteDataSourceRepository implements DataSourceRepository {
   async list() {
-    return documents
-      .list(COLLECTION)
+    const items = await documents.list(COLLECTION);
+
+    return items
       .map(normalizeDataSource)
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async get(id: string) {
-    const data = documents.get(COLLECTION, id);
+    const data = await documents.get(COLLECTION, id);
 
     return data ? normalizeDataSource(data) : null;
   }
@@ -70,7 +71,7 @@ class SqliteDataSourceRepository implements DataSourceRepository {
     const timestamp = nowIso();
     const id = createId("ds");
 
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       name: input.name,
       type: input.type,
       connectionEnc: encryptConnectionUrlForStorage(input.connectionUrl.trim()),
@@ -90,7 +91,7 @@ class SqliteDataSourceRepository implements DataSourceRepository {
       throw notFound("Fonte de dados nao encontrada.");
     }
 
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       name: input.name,
       type: input.type,
       connectionEnc: mergeStoredConnectionEncOnUpdate(existing, input),
@@ -104,7 +105,7 @@ class SqliteDataSourceRepository implements DataSourceRepository {
   }
 
   async delete(id: string) {
-    documents.remove(COLLECTION, id);
+    await documents.remove(COLLECTION, id);
   }
 }
 

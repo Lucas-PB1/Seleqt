@@ -27,10 +27,10 @@ export async function logReportRun(
     createdAt: nowIso(),
   };
 
-  documents.put(COLLECTION, log.id, log);
+  await documents.put(COLLECTION, log.id, log);
 
   /** Mantem a tabela enxuta sem depender de um job agendado. */
   if (Math.random() < 0.01) {
-    documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
+    await documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
   }
 }
