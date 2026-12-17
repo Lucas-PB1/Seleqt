@@ -44,12 +44,31 @@ function poolSize() {
   return process.env.VERCEL ? 1 : 5;
 }
 
+/**
+ * O `pg` trata `sslmode=prefer|require|verify-ca` como `verify-full` e avisa que
+ * isso muda na v9. Tornamos o comportamento atual explícito (sem mudar nada na
+ * prática) para silenciar o aviso. Quem usa `uselibpqcompat` fica como está.
+ */
+export function normalizeConnectionString(raw: string) {
+  if (/[?&]uselibpqcompat=/.test(raw)) {
+    return raw;
+  }
+
+  return raw.replace(
+    /([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/,
+    "$1verify-full",
+  );
+}
+
 function toDoc(row: { id: string; data: Doc }): StoredDoc {
   return { ...row.data, id: row.id };
 }
 
 export function createPostgresStore(connectionString: string): DocumentStore {
-  const pool = new Pool({ connectionString, max: poolSize() });
+  const pool = new Pool({
+    connectionString: normalizeConnectionString(connectionString),
+    max: poolSize(),
+  });
   let ready: Promise<void> | undefined;
 
   function ensureSchema() {
