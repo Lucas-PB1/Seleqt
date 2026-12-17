@@ -16,6 +16,22 @@ exportação CSV. Roda em um único container, com dados em SQLite e login local
 
 ## Instalação rápida (Docker)
 
+Precisa de Docker (com `docker compose`) e git. Um comando instala e inicia tudo:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Lucas-PB1/seleqt/main/install.sh | sh
+```
+
+Ele clona o projeto em `./seleqt`, cria o `.env` com um `AUTH_SECRET` aleatório e sobe o container.
+Para rodar de novo e **atualizar**, execute o mesmo comando (ou `sh install.sh` dentro da pasta).
+Opções: `SELEQT_DIR`, `SELEQT_REF`, `SELEQT_PORT` e `SELEQT_URL`, por exemplo:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Lucas-PB1/seleqt/main/install.sh | SELEQT_PORT=8080 sh
+```
+
+Prefere o passo a passo manual?
+
 ```bash
 git clone https://github.com/Lucas-PB1/seleqt.git seleqt && cd seleqt
 cp .env.example .env        # opcional: ajuste AUTH_URL, GEMINI_API_KEY…
