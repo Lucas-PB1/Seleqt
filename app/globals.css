@@ -111,3 +111,54 @@ samp {
   background-size: 28px 28px;
   mask-image: linear-gradient(180deg, black, transparent 76%);
 }
+
+/* Entradas animadas sem JS: terminam sempre visíveis (ver motion.tsx). */
+@keyframes rs-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rs-reveal-item {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rs-reveal {
+  animation: rs-reveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rs-reveal-item {
+  animation: rs-reveal-item 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rs-stagger > .rs-reveal-item:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.rs-stagger > .rs-reveal-item:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.rs-stagger > .rs-reveal-item:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.rs-stagger > .rs-reveal-item:nth-child(n + 5) {
+  animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-reveal,
+  .rs-reveal-item {
+    animation: none;
+  }
+}

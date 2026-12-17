@@ -12,63 +12,36 @@ type MotionProps = {
   delay?: number;
 };
 
+/**
+ * Entradas animadas feitas só com CSS (`.rs-reveal*` em globals.css).
+ * Antes usavam o Motion com `initial={{ opacity: 0 }}`, que sai do servidor
+ * com `opacity: 0` e só fica visível depois que o React hidrata: se o JS demora
+ * ou falha (celular, rede ruim, extensão), a página inteira aparecia em branco.
+ */
 export function MotionReveal({ children, className, delay = 0 }: MotionProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
-    <motion.div
-      animate={{ opacity: 1, y: 0 }}
-      className={className}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-      transition={{ delay, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className={cn("rs-reveal", className)}
+      style={delay ? { animationDelay: `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
+/** Os filhos `MotionItem` entram em sequência (atraso por posição, em CSS). */
 export function MotionStagger({ children, className }: MotionProps) {
-  const prefersReducedMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      animate="show"
-      className={className}
-      initial={prefersReducedMotion ? false : "hidden"}
-      variants={{
-        hidden: {},
-        show: {
-          transition: {
-            staggerChildren: 0.08,
-          },
-        },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn("rs-stagger", className)}>{children}</div>;
 }
 
 export function MotionItem({ children, className, delay = 0 }: MotionProps) {
   return (
-    <motion.div
-      className={cn("min-w-0", className)}
-      variants={{
-        hidden: { opacity: 0, y: 16, scale: 0.98 },
-        show: {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          transition: {
-            delay,
-            duration: 0.38,
-            ease: [0.22, 1, 0.36, 1],
-          },
-        },
-      }}
+    <div
+      className={cn("rs-reveal-item min-w-0", className)}
+      style={delay ? { animationDelay: `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
