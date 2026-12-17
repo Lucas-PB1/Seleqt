@@ -8,8 +8,9 @@
 
 services:
   app:
+    # Imagem publicada no GHCR. Para construir localmente: docker compose up -d --build
+    image: ghcr.io/lucas-pb1/seleqt:${SELEQT_VERSION:-latest}
     build: .
-    image: seleqt:local
     restart: unless-stopped
     ports:
       - "${PORT:-3000}:3000"

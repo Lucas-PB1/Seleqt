@@ -25,9 +25,9 @@ export async function logAiSuggestion(
     createdAt: nowIso(),
   };
 
-  documents.put(COLLECTION, log.id, log);
+  await documents.put(COLLECTION, log.id, log);
 
   if (Math.random() < 0.01) {
-    documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
+    await documents.pruneOlderThan(COLLECTION, RETENTION_DAYS);
   }
 }

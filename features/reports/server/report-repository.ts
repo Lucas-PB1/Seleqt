@@ -54,20 +54,21 @@ function normalizeReport(data: Doc & { id: string }): Report {
 
 class SqliteReportRepository implements ReportRepository {
   async list() {
-    return documents
-      .list(COLLECTION)
+    const items = await documents.list(COLLECTION);
+
+    return items
       .map(normalizeReport)
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async get(id: string) {
-    const data = documents.get(COLLECTION, id);
+    const data = await documents.get(COLLECTION, id);
 
     return data ? normalizeReport(data) : null;
   }
 
   async getBySlug(slug: string) {
-    const data = documents.findOne(COLLECTION, "publicSlug", slug);
+    const data = await documents.findOne(COLLECTION, "publicSlug", slug);
 
     return data ? normalizeReport(data) : null;
   }
@@ -78,7 +79,7 @@ class SqliteReportRepository implements ReportRepository {
     const timestamp = nowIso();
     const id = createId("rep");
 
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       ...input,
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -97,7 +98,7 @@ class SqliteReportRepository implements ReportRepository {
     await this.assertSlugFree(input.publicSlug, id);
 
     /** Substitui o documento: campos omitidos (descricao, slug...) deixam de existir. */
-    documents.put(COLLECTION, id, {
+    await documents.put(COLLECTION, id, {
       ...input,
       createdAt: existing.createdAt,
       updatedAt: nowIso(),
@@ -107,7 +108,7 @@ class SqliteReportRepository implements ReportRepository {
   }
 
   async delete(id: string) {
-    documents.remove(COLLECTION, id);
+    await documents.remove(COLLECTION, id);
   }
 
   private async assertSlugFree(slug: string | undefined, currentId?: string) {

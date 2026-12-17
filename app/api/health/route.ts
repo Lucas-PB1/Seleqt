@@ -1,12 +1,12 @@
-import { getDatabase } from "@/features/shared/server/database";
+import { pingDatabase } from "@/features/shared/server/database";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Usado pelo HEALTHCHECK do Docker e por monitores externos. */
-export function GET() {
+export async function GET() {
   try {
-    getDatabase().prepare("select 1").get();
+    await pingDatabase();
 
     return Response.json({ status: "ok" });
   } catch {

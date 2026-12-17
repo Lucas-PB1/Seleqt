@@ -20,7 +20,7 @@ pnpm db:up && pnpm db:populate # opcional: bancos Postgres de demonstração
 pnpm dev                       # http://localhost:3000 → /setup cria o primeiro admin
 ```
 
-Os dados do app ficam em SQLite (`DATABASE_PATH`, padrão `./data/app.db`).
+Os dados do app ficam em SQLite (`DATABASE_PATH`, padrão `./data/app.db`) ou, se `DATABASE_URL` estiver definida, em PostgreSQL. Para rodar os testes do driver Postgres: `TEST_DATABASE_URL=postgres://… pnpm test` (use um banco descartável: a tabela `docs` é recriada).
 
 ## Antes de abrir o PR
 
@@ -39,7 +39,7 @@ Este projeto usa uma versão do Next.js com mudanças incompatíveis; consulte
 - `app/`: rotas (App Router). `features/<área>/`: componentes, lib e server por domínio.
 - `features/report-runner/`: motores SQL (`postgres`, `mysql`, `mssql`) e o validador `sql-guard`.
 - `features/data-sources/lib/engines.ts`: registro de motores e presets de provedores.
-- `features/shared/server/database.ts`: armazenamento SQLite.
+- `features/shared/server/database.ts`: escolhe o driver (`sqlite-store.ts` ou `postgres-store.ts`).
 - `lib/brand.ts`: nome e marca em um único lugar.
 
 ### Adicionando um conector
